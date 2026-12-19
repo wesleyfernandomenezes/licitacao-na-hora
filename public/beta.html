@@ -426,17 +426,5 @@
   </footer>
 
   <script src="/beta.js"></script>
-  <script>
-    (function () {
-      document.querySelectorAll('.faq-trigger').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          var item = btn.closest('.faq-item');
-          if (!item) return;
-          var open = item.classList.toggle('is-open');
-          btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-        });
-      });
-    })();
-  </script>
 </body>
 </html>

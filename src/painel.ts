@@ -84,9 +84,27 @@ export function filtrosDaQuery(q: URLSearchParams): Filtros {
   };
 }
 
+export function safeHttpsUrl(u: string | null | undefined, fallback = 'https://pncp.gov.br/app/editais'): string {
+  if (!u) return fallback;
+  try {
+    const parsed = new URL(u);
+    if (parsed.protocol === 'https:') return parsed.toString();
+  } catch {
+    /* ignore invalid url */
+  }
+  return fallback;
+}
+
 export function pncpLink(t: Alert['tender']): string {
-  if (t.orgao_cnpj && t.ano && t.sequencial) return `https://pncp.gov.br/app/editais/${t.orgao_cnpj}/${t.ano}/${t.sequencial}`;
-  return t.pncp_url ?? 'https://pncp.gov.br/app/editais';
+  if (t.orgao_cnpj && t.ano && t.sequencial) {
+    const cnpj = String(t.orgao_cnpj).replace(/\D/g, '');
+    const ano = Number(t.ano);
+    const seq = Number(t.sequencial);
+    if (cnpj && Number.isInteger(ano) && Number.isInteger(seq)) {
+      return `https://pncp.gov.br/app/editais/${cnpj}/${ano}/${seq}`;
+    }
+  }
+  return safeHttpsUrl(t.pncp_url);
 }
 
 /** Dias corridos até o prazo, no calendário de America/Sao_Paulo. */
