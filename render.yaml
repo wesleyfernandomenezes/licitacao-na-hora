@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: licitacao-na-hora
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/vitrine
+    envVars:
+      - key: BETA_MODE
+        value: "1"
+      - key: HOST
+        value: 0.0.0.0

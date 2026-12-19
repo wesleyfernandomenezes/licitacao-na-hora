@@ -1,0 +1,107 @@
+{
+  "_comment": "Ajustes manuais curtos por prefixo de divisão/classe/subclasse CNAE (7 dígitos, 5 da classe ou 2 da divisão). Somam-se aos termos derivados da descrição oficial.",
+  "byPrefix": {
+    "41": [
+      "construcao civil",
+      "construcao de edificio",
+      "obra civil",
+      "edificacao",
+      "incorporacao imobiliaria"
+    ],
+    "42": [
+      "obra de infraestrutura",
+      "pavimentacao",
+      "terraplenagem",
+      "saneamento",
+      "drenagem",
+      "ponte",
+      "rodovia"
+    ],
+    "43": [
+      "instalacao eletrica",
+      "instalacao hidraulica",
+      "acabamento de obra",
+      "reforma predial",
+      "empreitada"
+    ],
+    "62": [
+      "desenvolvimento de sistemas",
+      "licenca de software",
+      "software de gestao",
+      "sistema de gestao",
+      "gestao publica",
+      "locacao de software"
+    ],
+    "63": [
+      "hospedagem de site",
+      "tratamento de dados",
+      "portal na internet",
+      "data center"
+    ],
+    "21": [
+      "medicamento",
+      "farmaco",
+      "insumo farmaceutico",
+      "produto farmaceutico"
+    ],
+    "32507": [
+      "material medico",
+      "material hospitalar",
+      "material odontologico",
+      "dispositivo medico",
+      "produto para saude",
+      "gaze",
+      "atadura",
+      "seringa",
+      "luva cirurgica",
+      "equipamento medico"
+    ],
+    "10": [
+      "alimento",
+      "genero alimenticio",
+      "carne",
+      "ave",
+      "frango",
+      "alimento perecivel"
+    ],
+    "11": [
+      "bebida",
+      "suco",
+      "refrigerante"
+    ],
+    "56": [
+      "coffee break",
+      "coffe break",
+      "refeicoes leves",
+      "refeicoes",
+      "buffet"
+    ],
+    "20": [
+      "detergente",
+      "sabao",
+      "desinfetante",
+      "produto de limpeza",
+      "higiene",
+      "saneante"
+    ],
+    "4646": [
+      "produto de higiene",
+      "higiene pessoal",
+      "cosmetico",
+      "produto de limpeza",
+      "detergente"
+    ],
+    "81": [
+      "servico de limpeza",
+      "conservacao e limpeza",
+      "limpeza predial"
+    ],
+    "49302": [
+      "transporte de carga",
+      "transporte de cargas",
+      "frete",
+      "transporte de mercadorias",
+      "servico de transporte rodoviario de carga"
+    ]
+  }
+}

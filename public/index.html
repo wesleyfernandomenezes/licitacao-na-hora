@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Licitação na Hora</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip" href="#conteudo">Ir para o conteúdo</a>
+  <header class="top">
+    <div class="wrap bar">
+      <a class="logo" href="/">Licitação <span>na Hora</span></a>
+      <nav aria-label="Seções da página">
+        <a href="#como-funciona">Como funciona</a>
+        <a href="#planos">Planos</a>
+        <a href="#faq">FAQ</a>
+        <a href="/entrar">Entrar</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <section class="hero" aria-labelledby="titulo-hero">
+      <div class="wrap narrow">
+        <h1 id="titulo-hero">Seu CNPJ pode estar perdendo licitação hoje. A gente te avisa no WhatsApp.</h1>
+        <p class="lead">Digite o CNPJ da sua empresa. A gente identifica o seu ramo e, todo dia útil, manda no seu WhatsApp as licitações públicas que combinam com o que você vende, com valor, prazo e o motivo de ela ter sido escolhida pra você.</p>
+
+        <form class="consulta" data-consulta="hero" action="/api/consulta" method="get">
+          <label for="cnpj-hero">Digite seu CNPJ</label>
+          <input id="cnpj-hero" name="cnpj" inputmode="numeric" autocomplete="off" maxlength="18" placeholder="00.000.000/0000-00" spellcheck="false" required>
+          <p class="lgpd">Usamos só os dados públicos do CNPJ pra identificar o seu ramo. Veja a nossa <a href="/privacidade">Política de Privacidade</a>.</p>
+          <button type="submit">Ver minhas licitações grátis</button>
+          <p class="hint">Consulta grátis, sem cartão. Você vê as oportunidades do seu ramo antes de decidir qualquer coisa.</p>
+        </form>
+
+        <div id="resultado" class="resultado" aria-live="polite" aria-atomic="true"></div>
+      </div>
+    </section>
+
+    <section id="como-funciona" class="bloco" aria-labelledby="titulo-como">
+      <div class="wrap">
+        <h2 id="titulo-como">Simples assim</h2>
+        <ol class="passos">
+          <li>
+            <h3>Você digita o CNPJ</h3>
+            <p>Não precisa preencher formulário nem escolher palavra-chave. A gente lê a atividade registrada da sua empresa e entende o que ela vende.</p>
+          </li>
+          <li>
+            <h3>A gente filtra as licitações</h3>
+            <p>Todo dia útil, cruzamos o seu ramo com as licitações publicadas em Portal Nacional de Contratações Públicas (PNCP) e separamos só as que fazem sentido pra você.</p>
+          </li>
+          <li>
+            <h3>Você recebe no WhatsApp</h3>
+            <p>Uma mensagem por dia útil, com valor estimado, prazo, órgão, link do edital e o motivo da escolha. Na véspera do prazo, chega um lembrete pra você não deixar passar.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="exemplo-whatsapp" class="bloco tom" aria-labelledby="titulo-whatsapp">
+      <div class="wrap narrow">
+        <h2 id="titulo-whatsapp">É isso que chega no seu WhatsApp</h2>
+        <p class="legenda"><span class="rotulo">Exemplo</span> Mensagem ilustrativa. Os dados abaixo são de exemplo, não são uma licitação real.</p>
+
+        <figure class="balao-wrap">
+          <figcaption class="visually-hidden">Exemplo de mensagem no formato do resumo diário.</figcaption>
+          <div class="chat" aria-hidden="false">
+            <div class="balao">
+              <p><strong>Licitação na Hora:</strong> resumo de 13/11/2026 para MRV Engenharia e Participações S.A.</p>
+              <p>Há 164 licitações abertas.</p>
+              <p>📍 <strong>Órgão:</strong> Município de Ribeirão Pires (SP)<br>
+                💰 <strong>Valor:</strong> R$ 852.452,43<br>
+                ⏰ <strong>Prazo:</strong> 16/11/2026<br>
+                🔎 <strong>Por que te avisamos:</strong> construção de edifícios<br>
+                <strong>Objeto:</strong> Contratação de empresa para execução das obras de construção do edifício de radiologia.</p>
+              <p>A lista completa está no botão abaixo.</p>
+              <p class="btn-lista" role="presentation">Ver lista completa</p>
+            </div>
+          </div>
+        </figure>
+
+        <p class="fecho">Direto ao ponto: você lê em um minuto e decide se vale entrar.</p>
+      </div>
+    </section>
+
+    <section id="planos" class="bloco" aria-labelledby="titulo-planos">
+      <div class="wrap">
+        <h2 id="titulo-planos">Escolha como prefere pagar</h2>
+        <div class="planos">
+          <article class="plano">
+            <h3>Mensal</h3>
+            <p class="preco">R$ 29,90<span>/mês</span></p>
+            <ul>
+              <li>Licitações do seu ramo todo dia útil no WhatsApp</li>
+              <li>Valor, prazo, órgão, link do edital e motivo da escolha</li>
+              <li>Lembrete na véspera do prazo</li>
+              <li>Cancele quando quiser pelo painel ou pelo WhatsApp</li>
+            </ul>
+            <a class="btn" href="/assinar?plano=mensal">Assinar mensal</a>
+          </article>
+          <article class="plano">
+            <h3>Anual</h3>
+            <p class="preco">R$ 249<span>/ano</span></p>
+            <p class="equivale">equivale a R$ 20,75/mês</p>
+            <ul>
+              <li>Tudo do plano mensal</li>
+              <li>Bônus: PDF “Guia prático: como participar da sua primeira licitação”</li>
+              <li>Um pagamento só, sem se preocupar com a renovação todo mês</li>
+            </ul>
+            <a class="btn" href="/assinar?plano=anual">Assinar anual</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="garantia" class="bloco tom" aria-labelledby="titulo-garantia">
+      <div class="wrap narrow">
+        <h2 id="titulo-garantia">7 dias pra testar sem risco</h2>
+        <p>Assine, receba as licitações e veja se elas fazem sentido pro seu negócio. Se em até 7 dias você achar que não vale, é só pedir pelo WhatsApp e a gente devolve 100% do valor pago. Sem pergunta e sem burocracia.</p>
+      </div>
+    </section>
+
+    <section id="cancelamento" class="bloco" aria-labelledby="titulo-cancela">
+      <div class="wrap narrow">
+        <h2 id="titulo-cancela">Cancelar é tão fácil quanto assinar</h2>
+        <p>Não quer mais? Cancele pelo seu painel ou mande “cancelar” no mesmo WhatsApp onde você recebe as licitações. Sem ligação, sem formulário e sem ninguém tentando te convencer a ficar. A assinatura vale até o fim do período que você já pagou.</p>
+      </div>
+    </section>
+
+    <section id="faq" class="bloco tom" aria-label="FAQ">
+      <div class="wrap narrow">
+        <div class="faq">
+          <details>
+            <summary>Como vocês sabem o que a minha empresa vende?</summary>
+            <p>Pelo CNPJ. A gente lê as atividades registradas (CNAE) da sua empresa e usa isso pra filtrar as licitações. Se o seu ramo real for mais específico, é só avisar pelo WhatsApp que a gente ajusta.</p>
+          </details>
+          <details>
+            <summary>De onde vêm as licitações?</summary>
+            <p>De Portal Nacional de Contratações Públicas (PNCP). Em toda licitação enviada vai o link do edital oficial, pra você conferir na fonte.</p>
+          </details>
+          <details>
+            <summary>Vou receber muita mensagem?</summary>
+            <p>Não. É uma mensagem por dia útil com o que foi selecionado pra você, mais o lembrete na véspera do prazo. Se em algum dia não tiver nada do seu ramo, você não recebe mensagem vazia.</p>
+          </details>
+          <details>
+            <summary>Vocês garantem que eu vou ganhar a licitação?</summary>
+            <p>Não. Ninguém pode garantir isso. O nosso trabalho é fazer você saber das oportunidades certas a tempo. Montar a proposta e disputar continua com você.</p>
+          </details>
+          <details>
+            <summary>Preciso já ter vendido pro governo antes?</summary>
+            <p>Não. O serviço serve tanto pra quem já participa quanto pra quem quer começar. No plano anual, o PDF bônus ajuda nos primeiros passos.</p>
+          </details>
+          <details>
+            <summary>Serve pra MEI e empresa pequena?</summary>
+            <p>Sim. Licitação não é só pra empresa grande, e muitas compras públicas têm regras que favorecem micro e pequenas empresas. Você recebe o que combina com o que vende, seja qual for o tamanho.</p>
+          </details>
+          <details>
+            <summary>A consulta grátis tem algum compromisso?</summary>
+            <p>Nenhum. Você digita o CNPJ, vê exemplos de licitações do seu ramo e só assina se quiser. Não pedimos cartão.</p>
+          </details>
+          <details>
+            <summary>Como eu cancelo?</summary>
+            <p>Pelo seu painel ou pelo WhatsApp: é só mandar “cancelar”. Nos primeiros 7 dias, você recebe 100% do valor de volta. Depois disso, o acesso continua até o fim do período pago.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section id="cta-final" class="bloco cta" aria-labelledby="titulo-cta">
+      <div class="wrap narrow">
+        <h2 id="titulo-cta">Descubra o que o governo está comprando do seu ramo</h2>
+        <p>Digite o CNPJ e veja as licitações de hoje, grátis.</p>
+        <form class="consulta" data-consulta="cta" action="/api/consulta" method="get">
+          <label for="cnpj-cta">Digite seu CNPJ</label>
+          <input id="cnpj-cta" name="cnpj" inputmode="numeric" autocomplete="off" maxlength="18" placeholder="00.000.000/0000-00" spellcheck="false" required>
+          <button type="submit">Ver minhas licitações grátis</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <div class="wrap narrow">
+      <p class="logo">Licitação <span>na Hora</span></p>
+      <p>Licitações públicas do seu ramo, todo dia útil no seu WhatsApp. Você digita o CNPJ e a gente avisa o que combina com o que você vende.</p>
+      <ul class="links-rodape">
+        <li><a href="/#como-funciona">Como funciona</a></li>
+        <li><a href="/#planos">Planos</a></li>
+        <li><a href="/#faq">Perguntas frequentes</a></li>
+        <li><a href="/termos">Termos de Uso</a></li>
+        <li><a href="/privacidade">Política de Privacidade</a></li>
+        <li>Contato: <a href="mailto:wesfdemenezes@gmail.com">wesfdemenezes@gmail.com</a></li>
+      </ul>
+      <p class="aviso">A Licitação na Hora é um serviço privado de informação. Não somos órgão público, não temos vínculo com nenhum governo ou portal oficial e não participamos das licitações. As informações vêm de fontes públicas oficiais, e a fonte que vale é sempre o edital publicado pelo órgão. Antes de participar, confira prazos e exigências no edital.</p>
+      <p>© <span class="marca">[ANO]</span> Licitação na Hora · <span class="marca">[RAZÃO SOCIAL OU NOME DO RESPONSÁVEL]</span> · CNPJ <span class="marca">[CNPJ]</span></p>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>
