@@ -25,7 +25,7 @@ import { LookupError, filterCompany, nowBrasilia, padCnae, type Alert } from './
 import { ROOT } from './paths.ts';
 import { WebhookError, currentSubscription, handleWebhook, subscriberHasAccess } from './billing/index.ts';
 import { termosPage } from './termos.ts';
-import { layout } from './pages.ts';
+import { esc, layout } from './pages.ts';
 import { vitrine } from './vitrine.ts';
 import { addToWaitlist, unsubscribeByToken } from './waitlist.ts';
 
@@ -36,7 +36,7 @@ function bonusNegadoPage(mensal: boolean, texto?: string): string {
   const msg = texto ?? (mensal
     ? 'O Guia prático é o bônus do plano anual. No plano mensal ele não está incluído.'
     : 'O Guia prático é para assinaturas anuais ativas. Esta assinatura não tem acesso a ele.');
-  return layout({ title: 'Guia prático · Licitação na Hora', body: `<section class="hero"><div class="wrap narrow"><h1>Guia prático</h1><p class="lead" role="alert">${msg}</p><p><a class="btn" href="/painel">Voltar ao painel</a></p></div></section>` });
+  return layout({ title: 'Guia prático · Licitação na Hora', body: `<section class="hero"><div class="wrap narrow"><h1>Guia prático</h1><p class="lead" role="alert">${esc(msg)}</p><p><a class="btn" href="/painel">Voltar ao painel</a></p></div></section>` });
 }
 
 /** Sem acesso: em atraso → trocar forma de pagamento; senão → checkout preenchido. */
@@ -51,7 +51,7 @@ import { entrarEnviadoPage, entrarPage, linkInvalidoPage, painelPage, semAcessoP
 import { aplicarFiltros, categoriaOf, diasAte, filtrosDaQuery, lerPrefs, pncpLink, salvarPrefs, type Filtros } from './painel.ts';
 import { companyCase, displayCase, formatBrl, readablePhrase } from './textpt.ts';
 
-const HOST = process.env.HOST || '0.0.0.0';
+const HOST = process.env.HOST || '127.0.0.1';
 const PORT = Number(process.env.PORT ?? 3000);
 const PUBLIC = path.join(ROOT, 'public');
 
@@ -63,6 +63,98 @@ const MIME: Record<string, string> = {
   '.txt': 'text/plain; charset=utf-8',
   '.ico': 'image/x-icon',
 };
+
+const PUBLIC_REAL = fs.existsSync(PUBLIC) ? fs.realpathSync(PUBLIC) : path.resolve(PUBLIC);
+
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com",
+  "img-src 'self' data:",
+  "connect-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join('; ');
+
+function applySecurityHeaders(req: http.IncomingMessage, res: http.ServerResponse): void {
+  res.setHeader('x-content-type-options', 'nosniff');
+  res.setHeader('x-frame-options', 'DENY');
+  res.setHeader('referrer-policy', 'strict-origin-when-cross-origin');
+  res.setHeader('permissions-policy', 'camera=(), microphone=(), geolocation=(), payment=()');
+  res.setHeader('content-security-policy', CSP);
+  const xfProto = String(req.headers['x-forwarded-proto'] ?? '').split(',')[0].trim().toLowerCase();
+  if (xfProto === 'https') {
+    res.setHeader('strict-transport-security', 'max-age=31536000; includeSubDomains');
+  }
+}
+
+class PayloadTooLargeError extends Error {
+  constructor() {
+    super('Payload too large');
+  }
+}
+
+class RateLimiter {
+  private readonly hits = new Map<string, number[]>();
+  private readonly windowMs: number;
+  private readonly max: number;
+
+  constructor(max: number, windowMs: number) {
+    this.max = max;
+    this.windowMs = windowMs;
+    const timer = setInterval(() => this.sweep(), Math.max(60_000, windowMs));
+    timer.unref();
+  }
+
+  check(key: string): { ok: true } | { ok: false; retryAfterSec: number } {
+    const now = Date.now();
+    const cutoff = now - this.windowMs;
+    const arr = (this.hits.get(key) ?? []).filter((t) => t > cutoff);
+    if (arr.length >= this.max) {
+      this.hits.set(key, arr);
+      const retryAfterSec = Math.max(1, Math.ceil((arr[0] + this.windowMs - now) / 1000));
+      return { ok: false, retryAfterSec };
+    }
+    arr.push(now);
+    this.hits.set(key, arr);
+    return { ok: true };
+  }
+
+  sweep(): void {
+    const cutoff = Date.now() - this.windowMs;
+    for (const [k, arr] of this.hits) {
+      const fresh = arr.filter((t) => t > cutoff);
+      if (fresh.length === 0) this.hits.delete(k);
+      else this.hits.set(k, fresh);
+    }
+  }
+
+  clear(): void {
+    this.hits.clear();
+  }
+}
+
+const consultaLimiter = new RateLimiter(Number(process.env.LNH_RATE_CONSULTA_MAX ?? 20), 60_000);
+const waitlistLimiter = new RateLimiter(Number(process.env.LNH_RATE_WAITLIST_MAX ?? 10), 15 * 60_000);
+const unsubLimiter = new RateLimiter(Number(process.env.LNH_RATE_UNSUB_MAX ?? 15), 15 * 60_000);
+
+export function resetRateLimits(): void {
+  consultaLimiter.clear();
+  waitlistLimiter.clear();
+  unsubLimiter.clear();
+}
+
+export function isValidWhatsapp(raw: string): boolean {
+  const d = onlyDigits(raw);
+  return d.length >= 10 && d.length <= 13;
+}
+
+function isValidToken(token: string): boolean {
+  return /^[A-Za-z0-9_-]{1,128}$/.test(token);
+}
 
 export function onlyDigits(s: string): string {
   return s.replace(/\D/g, '');
@@ -85,18 +177,47 @@ export function isValidCnpj(input: string): boolean {
   );
 }
 
-function send(res: http.ServerResponse, status: number, body: string | Buffer, type: string): void {
+function send(
+  res: http.ServerResponse,
+  status: number,
+  body: string | Buffer,
+  type: string,
+  extra: http.OutgoingHttpHeaders = {},
+): void {
   const buf = Buffer.isBuffer(body) ? body : Buffer.from(body);
   res.writeHead(status, {
     'content-type': type,
     'content-length': buf.length,
     'cache-control': 'no-store',
+    ...extra,
   });
   res.end(buf);
 }
 
-function sendJson(res: http.ServerResponse, status: number, body: unknown): void {
-  send(res, status, JSON.stringify(body), 'application/json; charset=utf-8');
+function sendJson(
+  res: http.ServerResponse,
+  status: number,
+  body: unknown,
+  extra: http.OutgoingHttpHeaders = {},
+): void {
+  send(res, status, JSON.stringify(body), 'application/json; charset=utf-8', extra);
+}
+
+function sendRateLimited(res: http.ServerResponse, retryAfterSec: number, isApi: boolean, msg: string): void {
+  const extra = { 'retry-after': String(retryAfterSec) };
+  if (isApi) {
+    sendJson(res, 429, { erro: msg }, extra);
+  } else {
+    html(
+      res,
+      429,
+      layout({
+        title: 'Muitas tentativas · Licitação na Hora',
+        body: `<section class="hero"><div class="wrap narrow"><h1>Muitas tentativas</h1><p class="lead" role="alert">${esc(msg)}</p><p><a class="btn" href="/">Voltar</a></p></div></section>`,
+      }),
+      extra,
+    );
+  }
 }
 
 function isBetaMode(): boolean {
@@ -119,8 +240,14 @@ function csrfAllowed(req: http.IncomingMessage): boolean {
 }
 
 function publicFile(urlPath: string): string | null {
-  const raw = decodeURIComponent(urlPath);
-  if (raw.includes('\0')) return null;
+  let raw: string;
+  try {
+    raw = decodeURIComponent(urlPath);
+  } catch {
+    return null;
+  }
+  if (!raw || raw.includes('\0') || raw.includes('\\')) return null;
+  if (raw.split('/').some((seg) => seg === '..' || seg.startsWith('.'))) return null;
   const beta = isBetaMode();
   const rel =
     raw === '/'
@@ -128,8 +255,10 @@ function publicFile(urlPath: string): string | null {
       : raw === '/privacidade'
         ? (beta ? 'privacidade-beta.html' : 'privacidade.html')
         : raw.replace(/^\//, '');
-  const full = path.normalize(path.join(PUBLIC, rel));
-  if (full !== PUBLIC && !full.startsWith(PUBLIC + path.sep)) return null;
+  if (!rel || rel.split('/').some((seg) => seg === '..' || seg.startsWith('.'))) return null;
+  const full = path.resolve(PUBLIC, rel);
+  if (!full.startsWith(PUBLIC + path.sep)) return null;
+  if (!(path.extname(full) in MIME)) return null;
   return full;
 }
 
@@ -192,18 +321,29 @@ function redirect(res: http.ServerResponse, location: string, extra: http.Outgoi
 
 function readBody(req: http.IncomingMessage, max = 16_384): Promise<string> {
   return new Promise((resolve, reject) => {
+    const cl = Number(req.headers['content-length']);
+    if (Number.isFinite(cl) && cl > max) {
+      req.resume();
+      reject(new PayloadTooLargeError());
+      return;
+    }
     const chunks: Buffer[] = [];
     let n = 0;
+    let tooLarge = false;
     req.on('data', (c: Buffer) => {
+      if (tooLarge) return;
       n += c.length;
       if (n > max) {
-        req.destroy();
-        reject(new Error('body too large'));
+        tooLarge = true;
+        chunks.length = 0;
         return;
       }
       chunks.push(c);
     });
-    req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
+    req.on('end', () => {
+      if (tooLarge) reject(new PayloadTooLargeError());
+      else resolve(Buffer.concat(chunks).toString('utf8'));
+    });
     req.on('error', reject);
   });
 }
@@ -221,8 +361,13 @@ function formField(body: string, name: string, contentType: string | undefined):
   return new URLSearchParams(body).get(name) ?? '';
 }
 
-function html(res: http.ServerResponse, status: number, body: string): void {
-  send(res, status, body, 'text/html; charset=utf-8');
+function html(
+  res: http.ServerResponse,
+  status: number,
+  body: string,
+  extra: http.OutgoingHttpHeaders = {},
+): void {
+  send(res, status, body, 'text/html; charset=utf-8', extra);
 }
 
 
@@ -294,12 +439,18 @@ async function painel(sub: { id: string; cnpj: string; email: string }, q: URLSe
 }
 
 async function handle(req: http.IncomingMessage, res: http.ServerResponse): Promise<void> {
+  applySecurityHeaders(req, res);
   try {
     const url = new URL(req.url ?? '/', `http://${req.headers.host ?? `${HOST}:${PORT}`}`);
 
     if (req.method === 'GET' && url.pathname === '/descadastrar') {
-      const token = url.searchParams.get('token') ?? '';
-      const row = unsubscribeByToken(token);
+      const rl = unsubLimiter.check(clientIp(req));
+      if (!rl.ok) {
+        sendRateLimited(res, rl.retryAfterSec, false, 'Muitas tentativas de descadastro. Aguarde alguns minutos e tente novamente.');
+        return;
+      }
+      const token = (url.searchParams.get('token') ?? '').trim();
+      const row = token && isValidToken(token) ? unsubscribeByToken(token) : null;
       if (!row) {
         const heading = token ? 'Link de descadastro inválido' : 'Como fazer o descadastro';
         const copy = token
@@ -320,39 +471,76 @@ async function handle(req: http.IncomingMessage, res: http.ServerResponse): Prom
         200,
         layout({
           title: 'Descadastro confirmado · Licitação na Hora',
-          body: `<section class="page-section"><div class="wrap narrow"><div class="status-card"><div class="status-icon status-icon-ok" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><h1>Descadastro confirmado</h1><p class="lead">Pronto! O e-mail <strong>${row.email.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</strong> foi removido da lista de alertas gratuitos do beta.</p><p class="muted-copy">Você não receberá mais e-mails diários da Licitação na Hora. Se quiser voltar no futuro, basta se cadastrar novamente na página inicial.</p><div class="status-actions"><a class="btn btn-primary" href="/">Voltar para a página inicial</a></div></div></div></section>`,
+          body: `<section class="page-section"><div class="wrap narrow"><div class="status-card"><div class="status-icon status-icon-ok" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div><h1>Descadastro confirmado</h1><p class="lead">Pronto! O e-mail <strong>${esc(row.email)}</strong> foi removido da lista de alertas gratuitos do beta.</p><p class="muted-copy">Você não receberá mais e-mails diários da Licitação na Hora. Se quiser voltar no futuro, basta se cadastrar novamente na página inicial.</p><div class="status-actions"><a class="btn btn-primary" href="/">Voltar para a página inicial</a></div></div></div></section>`,
         }),
       );
       return;
     }
 
-    if (req.method === 'POST' && (url.pathname === '/api/waitlist' || url.pathname === '/lista-espera')) {
+    if ((req.method === 'POST' || req.method === 'GET') && url.pathname === '/api/descadastrar') {
+      const rl = unsubLimiter.check(clientIp(req));
+      if (!rl.ok) {
+        sendRateLimited(res, rl.retryAfterSec, true, 'Muitas tentativas de descadastro. Aguarde alguns minutos e tente novamente.');
+        return;
+      }
+      let token = (url.searchParams.get('token') ?? '').trim();
+      if (req.method === 'POST') {
+        const raw = await readBody(req);
+        if (!token) token = formField(raw, 'token', req.headers['content-type']).trim();
+      }
+      if (!isValidToken(token)) {
+        sendJson(res, 400, { erro: 'Token de descadastro inválido.' });
+        return;
+      }
+      const row = unsubscribeByToken(token);
+      if (!row) {
+        sendJson(res, 404, { erro: 'Link de descadastro não encontrado.' });
+        return;
+      }
+      sendJson(res, 200, { ok: true });
+      return;
+    }
+
+    if (
+      req.method === 'POST' &&
+      (url.pathname === '/api/waitlist' || url.pathname === '/api/lista-espera' || url.pathname === '/lista-espera')
+    ) {
+      const isApi =
+        url.pathname === '/api/waitlist' ||
+        url.pathname === '/api/lista-espera' ||
+        (req.headers['content-type'] ?? '').includes('application/json');
+      const rl = waitlistLimiter.check(clientIp(req));
+      if (!rl.ok) {
+        sendRateLimited(res, rl.retryAfterSec, isApi, 'Muitas tentativas de cadastro. Aguarde alguns minutos e tente novamente.');
+        return;
+      }
       const raw = await readBody(req);
-      const isApi = url.pathname === '/api/waitlist' || (req.headers['content-type'] ?? '').includes('application/json');
       if (!csrfAllowed(req)) {
         if (isApi) sendJson(res, 403, { erro: 'Pedido recusado (CSRF).' });
         else send(res, 403, 'Pedido recusado.', 'text/plain; charset=utf-8');
         return;
       }
       const ct = req.headers['content-type'];
-      const nome = formField(raw, 'nome', ct).trim();
+      const nome = formField(raw, 'nome', ct).replace(/[\x00-\x1f\x7f]/g, '').trim();
       const email = normalizeEmail(formField(raw, 'email', ct));
-      const whatsapp = formField(raw, 'whatsapp', ct).trim();
+      const whatsappRaw = formField(raw, 'whatsapp', ct).trim();
       const cnpj = onlyDigits(formField(raw, 'cnpj', ct));
       const aceiteRaw = formField(raw, 'aceite_privacidade', ct).trim().toLowerCase();
       const aceiteOk = aceiteRaw === '1' || aceiteRaw === 'true' || aceiteRaw === 'on' || aceiteRaw === 'sim';
 
       const fail = (erro: string) => {
         if (isApi) sendJson(res, 400, { erro });
-        else html(res, 400, layout({ title: 'Cadastro · Licitação na Hora', body: `<section class="hero"><div class="wrap narrow"><h1>Não foi possível concluir</h1><p class="lead" role="alert">${erro}</p><p><a class="btn" href="/#lista-espera">Voltar</a></p></div></section>` }));
+        else html(res, 400, layout({ title: 'Cadastro · Licitação na Hora', body: `<section class="hero"><div class="wrap narrow"><h1>Não foi possível concluir</h1><p class="lead" role="alert">${esc(erro)}</p><p><a class="btn" href="/#lista-espera">Voltar</a></p></div></section>` }));
       };
 
-      if (nome.length < 2) { fail('Informe seu nome.'); return; }
+      if (nome.length < 2 || nome.length > 120) { fail('Informe seu nome (entre 2 e 120 caracteres).'); return; }
       if (!isEmail(email)) { fail('Informe um e-mail válido.'); return; }
+      if (whatsappRaw && !isValidWhatsapp(whatsappRaw)) { fail('Informe um WhatsApp válido com DDD (10 a 13 dígitos).'); return; }
       if (!isValidCnpj(cnpj)) { fail('Informe um CNPJ válido (14 dígitos).'); return; }
       if (!aceiteOk) { fail('É necessário aceitar a Política de Privacidade para entrar na lista de espera.'); return; }
 
-      const saved = addToWaitlist({ nome, email, whatsapp: whatsapp || null, cnpj });
+      const whatsapp = whatsappRaw ? onlyDigits(whatsappRaw) : null;
+      const saved = addToWaitlist({ nome, email, whatsapp, cnpj });
       if (isApi) {
         sendJson(res, saved.created ? 201 : 200, {
           ok: true,
@@ -370,7 +558,7 @@ async function handle(req: http.IncomingMessage, res: http.ServerResponse): Prom
           200,
           layout({
             title: 'Cadastro confirmado · Licitação na Hora',
-            body: `<section class="hero"><div class="wrap narrow"><h1>Cadastro confirmado!</h1><p class="lead">Você entrou na lista de espera do beta gratuito. Os alertas serão enviados para <strong>${saved.row.email}</strong> nos dias úteis às 07:00 (horário de Brasília), somente nos dias com licitações do seu ramo.</p><p><a class="btn" href="/">Voltar para a página inicial</a></p></div></section>`,
+            body: `<section class="hero"><div class="wrap narrow"><h1>Cadastro confirmado!</h1><p class="lead">Você entrou na lista de espera do beta gratuito. Os alertas serão enviados para <strong>${esc(saved.row.email)}</strong> nos dias úteis às 07:00 (horário de Brasília), somente nos dias com licitações do seu ramo.</p><p><a class="btn" href="/">Voltar para a página inicial</a></p></div></section>`,
           }),
         );
       }
@@ -406,8 +594,13 @@ async function handle(req: http.IncomingMessage, res: http.ServerResponse): Prom
         const r = handleWebhook(hook[1], req.headers, await readBody(req, 256_000));
         sendJson(res, 200, { ok: true, duplicado: r.duplicado });
       } catch (err) {
-        const status = err instanceof WebhookError ? err.status : 400;
-        sendJson(res, status, { erro: err instanceof Error ? err.message : 'erro' });
+        if (err instanceof PayloadTooLargeError) throw err;
+        if (err instanceof WebhookError) {
+          sendJson(res, err.status, { erro: err.message });
+          return;
+        }
+        console.error(err);
+        sendJson(res, 400, { erro: 'Webhook inválido.' });
       }
       return;
     }
@@ -540,8 +733,13 @@ async function handle(req: http.IncomingMessage, res: http.ServerResponse): Prom
     }
 
     if (req.method === 'GET' && url.pathname === '/api/consulta') {
-      const raw = url.searchParams.get('cnpj') ?? '';
-      if (!isValidCnpj(raw)) {
+      const rl = consultaLimiter.check(clientIp(req));
+      if (!rl.ok) {
+        sendRateLimited(res, rl.retryAfterSec, true, 'Muitas consultas em pouco tempo. Aguarde um instante e tente novamente.');
+        return;
+      }
+      const raw = (url.searchParams.get('cnpj') ?? '').trim();
+      if (raw.length > 32 || !isValidCnpj(raw)) {
         sendJson(res, 400, { erro: 'CNPJ inválido' });
         return;
       }
@@ -562,16 +760,19 @@ async function handle(req: http.IncomingMessage, res: http.ServerResponse): Prom
       const file = publicFile(url.pathname);
       if (file) {
         try {
-          const st = fs.statSync(file);
-          if (st.isFile()) {
-            const type = MIME[path.extname(file)] ?? 'application/octet-stream';
-            if (req.method === 'HEAD') {
-              res.writeHead(200, { 'content-type': type, 'content-length': st.size, 'cache-control': 'no-store' });
-              res.end();
+          const real = fs.realpathSync(file);
+          if (real.startsWith(PUBLIC_REAL + path.sep)) {
+            const st = fs.statSync(real);
+            const type = MIME[path.extname(real)];
+            if (st.isFile() && type) {
+              if (req.method === 'HEAD') {
+                res.writeHead(200, { 'content-type': type, 'content-length': st.size, 'cache-control': 'no-store' });
+                res.end();
+                return;
+              }
+              send(res, 200, fs.readFileSync(real), type);
               return;
             }
-            send(res, 200, fs.readFileSync(file), type);
-            return;
           }
         } catch {
           /* cai no 404 */
@@ -585,6 +786,14 @@ async function handle(req: http.IncomingMessage, res: http.ServerResponse): Prom
     }
     send(res, 404, 'Não encontrado', 'text/plain; charset=utf-8');
   } catch (err) {
+    if (res.headersSent) {
+      res.end();
+      return;
+    }
+    if (err instanceof PayloadTooLargeError) {
+      sendJson(res, 413, { erro: 'Requisição muito grande (limite de 16 KB).' }, { connection: 'close' });
+      return;
+    }
     console.error(err);
     sendJson(res, 500, { erro: 'Erro interno' });
   }

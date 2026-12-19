@@ -37,7 +37,11 @@ export function normalizeEmail(email: string): string {
 }
 
 export function isEmail(email: string): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  if (!email || email.length > 254) return false;
+  if (/[\x00-\x1f\x7f<>]/.test(email)) return false;
+  const at = email.indexOf('@');
+  if (at < 1 || at > 64 || email.indexOf('@', at + 1) !== -1) return false;
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
 }
 
 export function addSubscriber(cnpj: string, email: string): { subscriber: Subscriber; created: boolean } {
@@ -94,17 +98,21 @@ const hitsIp = new Map<string, number[]>();
 
 function prune(map: Map<string, number[]>, key: string, now: number): number[] {
   const arr = (map.get(key) ?? []).filter((t) => now - t < RATE_WINDOW_MS);
-  map.set(key, arr);
+  if (arr.length === 0) map.delete(key);
+  else map.set(key, arr);
   return arr;
 }
 
 export function allowLoginRequest(email: string, ip: string): boolean {
   const now = Date.now();
-  const e = prune(hitsEmail, normalizeEmail(email), now);
+  const mail = normalizeEmail(email);
+  const e = prune(hitsEmail, mail, now);
   const i = prune(hitsIp, ip, now);
   if (e.length >= RATE_MAX || i.length >= RATE_MAX) return false;
   e.push(now);
   i.push(now);
+  hitsEmail.set(mail, e);
+  hitsIp.set(ip, i);
   return true;
 }
 
@@ -213,7 +221,9 @@ export function parseCookies(req: http.IncomingMessage): Record<string, string> 
     if (i < 0) continue;
     const k = part.slice(0, i).trim();
     const v = part.slice(i + 1).trim();
-    if (k) out[k] = decodeURIComponent(v);
+    if (k) {
+      try { out[k] = decodeURIComponent(v); } catch { out[k] = v; }
+    }
   }
   return out;
 }
@@ -254,6 +264,12 @@ export function csrfOk(req: http.IncomingMessage, baseUrl: string): boolean {
 }
 
 export function clientIp(req: http.IncomingMessage): string {
+  const xff = req.headers['x-forwarded-for'];
+  const raw = Array.isArray(xff) ? xff[0] : xff;
+  if (raw) {
+    const first = raw.split(',')[0]?.trim() ?? '';
+    if (/^[0-9a-fA-F:.]{3,45}$/.test(first)) return first;
+  }
   return req.socket.remoteAddress ?? '0.0.0.0';
 }
 

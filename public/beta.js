@@ -49,6 +49,17 @@
       .replace(/"/g, "&quot;");
   }
 
+  function safeHttpUrl(u) {
+    if (!u) return "";
+    try {
+      const parsed = new URL(String(u));
+      if (parsed.protocol === "https:" || parsed.protocol === "http:") return parsed.toString();
+    } catch {
+      return "";
+    }
+    return "";
+  }
+
   function normalizeText(s) {
     return String(s || "")
       .toLowerCase()
@@ -172,8 +183,9 @@
       ? '<span class="pill pill-motivo"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>Motivo: ' + escapeHtml(item.motivo) + "</span></span>"
       : "";
 
-    const linkHtml = item.pncp_url
-      ? '<a class="btn-card-link" href="' + escapeHtml(item.pncp_url) + '" target="_blank" rel="noopener noreferrer"><span>Ver edital no PNCP</span><span aria-hidden="true">→</span></a>'
+    const safeUrl = safeHttpUrl(item.pncp_url);
+    const linkHtml = safeUrl
+      ? '<a class="btn-card-link" href="' + escapeHtml(safeUrl) + '" target="_blank" rel="noopener noreferrer"><span>Ver edital no PNCP</span><span aria-hidden="true">→</span></a>'
       : "";
 
     return (
@@ -541,7 +553,16 @@
         '<p class="vitrine-org">' + escapeHtml(d.orgao) + (d.uf ? ' · ' + escapeHtml(d.uf) : '') + '</p>' +
         '<div class="vitrine-foot"><span class="pill pill-valor">' + escapeHtml(d.valor) + '</span>' +
         '<span class="pill pill-prazo">Prazo: ' + escapeHtml(d.prazo) + '</span></div>' +
-        '<a class="btn-card-link" href="' + escapeHtml(d.pncp_url) + '" target="_blank" rel="noopener noreferrer"><span>Ver edital no PNCP</span><span aria-hidden="true">→</span></a>' +
+        (safeHttpUrl(d.pncp_url) ? '<a class="btn-card-link" href="' + escapeHtml(safeHttpUrl(d.pncp_url)) + '" target="_blank" rel="noopener noreferrer"><span>Ver edital no PNCP</span><span aria-hidden="true">→</span></a>' : '') +
       '</article>').join("");
   }).catch(() => {});
+
+  document.querySelectorAll(".faq-trigger").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const item = btn.closest(".faq-item");
+      if (!item) return;
+      const open = item.classList.toggle("is-open");
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+  });
 })();
