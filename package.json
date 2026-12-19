@@ -1,0 +1,28 @@
+{
+  "name": "radar-licitacoes",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "collect": "tsx src/collect.ts",
+    "collect-items": "tsx src/collect-items.ts",
+    "terms": "tsx src/terms.ts",
+    "filter": "tsx src/filter.ts",
+    "send": "tsx src/send.ts",
+    "web": "tsx src/web.ts",
+    "sub:add": "tsx src/sub-add.ts",
+    "test:cobranca": "node --import tsx --test src/billing/billing.test.ts",
+    "billing:daily": "tsx src/billing/daily.ts",
+    "sub:cancel": "tsx src/sub-cancel.ts",
+    "beta:daily": "tsx src/beta-daily.ts",
+    "test:beta": "node --import tsx --test src/beta.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "@types/qrcode": "^1.5.6",
+    "qrcode": "^1.5.4"
+  }
+}
