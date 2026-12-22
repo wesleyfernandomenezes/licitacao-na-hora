@@ -1,5 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
 import fs from 'node:fs';
+import path from 'node:path';
 import { DATA, DB_PATH, SCHEMA_PATH } from './paths.ts';
 
 export type TenderRow = {
@@ -25,9 +26,17 @@ export type TenderRow = {
 let db: DatabaseSync | null = null;
 let upsertStmt: ReturnType<DatabaseSync['prepare']> | null = null;
 
+export function closeDb(): void {
+  if (db) {
+    db.close();
+    db = null;
+    upsertStmt = null;
+  }
+}
+
 export function openDb(): DatabaseSync {
   if (db) return db;
-  fs.mkdirSync(DATA, { recursive: true });
+  fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
   db = new DatabaseSync(DB_PATH);
   db.exec('PRAGMA journal_mode = WAL;');
   db.exec('PRAGMA busy_timeout = 15000;');
