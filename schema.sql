@@ -173,3 +173,27 @@ CREATE TABLE IF NOT EXISTS waitlist (
 );
 CREATE INDEX IF NOT EXISTS idx_waitlist_email ON waitlist (email);
 CREATE INDEX IF NOT EXISTS idx_waitlist_status ON waitlist (status);
+
+-- Entregas diárias do beta (idempotência por destinatário + dia em Brasília).
+CREATE TABLE IF NOT EXISTS beta_deliveries (
+  email TEXT NOT NULL,
+  cnpj TEXT NOT NULL,
+  dia TEXT NOT NULL,
+  mode TEXT NOT NULL,
+  message_id TEXT,
+  alerts_count INTEGER NOT NULL DEFAULT 0,
+  sent_at TEXT NOT NULL,
+  PRIMARY KEY (email, dia)
+);
+CREATE INDEX IF NOT EXISTS idx_beta_deliveries_dia ON beta_deliveries (dia);
+
+-- Execuções do agendador interno (idempotência por job + dia em Brasília).
+CREATE TABLE IF NOT EXISTS scheduler_runs (
+  job TEXT NOT NULL,
+  dia TEXT NOT NULL,
+  started_at TEXT NOT NULL,
+  finished_at TEXT,
+  status TEXT NOT NULL CHECK (status IN ('running', 'ok', 'error')),
+  resumo TEXT,
+  PRIMARY KEY (job, dia)
+);

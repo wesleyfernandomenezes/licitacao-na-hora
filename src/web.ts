@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import http from 'node:http';
+import { startScheduler } from './scheduler.ts';
 import path from 'node:path';
 import {
   RATE_MAX,
@@ -803,6 +804,8 @@ export function start(port = PORT, host = HOST): http.Server {
   const server = http.createServer((req, res) => {
     void handle(req, res);
   });
+  const stopScheduler = startScheduler();
+  server.once('close', stopScheduler);
   return server.listen(port, host, () => {
     console.log(`Licitação na Hora em http://${host}:${port}`);
   });

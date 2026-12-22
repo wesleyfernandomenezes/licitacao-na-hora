@@ -2,6 +2,7 @@ import { formatBrDate, isBusinessDay, isWeekend, parseIsoDate } from './bizdays.
 import { filterCompany, type Alert } from './filter.ts';
 import { pncpLink } from './painel.ts';
 import { companyCase, displayCase, formatBrl, readablePhrase } from './textpt.ts';
+import { openDb } from './db.ts';
 import { listActiveWaitlist, type WaitlistRow } from './waitlist.ts';
 import { sendBetaEmail, type BetaEmailResult } from './beta-mail.ts';
 
@@ -145,16 +146,49 @@ export function buildBetaEmail(opts: {
   return { subject, text: textParts.join('\n'), html };
 }
 
+export type SendEmailFn = typeof sendBetaEmail;
+
 export type BetaDailyReport = {
   hoje: string;
   skipped: boolean;
   reason?: 'fim_de_semana' | 'feriado';
   processed: number;
   sent: number;
+  alreadySent: number;
   empty: number;
   errors: Array<{ email: string; error: string }>;
   deliveries: Array<{ email: string; cnpj: string; totalAlerts: number; result: BetaEmailResult }>;
 };
+
+export function hasBetaDelivery(email: string, dia: string): boolean {
+  const row = openDb()
+    .prepare(`SELECT 1 FROM beta_deliveries WHERE email = ? AND dia = ? LIMIT 1`)
+    .get(email.trim().toLowerCase(), dia);
+  return Boolean(row);
+}
+
+function claimBetaDelivery(email: string, cnpj: string, dia: string, alertsCount: number): boolean {
+  const res = openDb()
+    .prepare(
+      `INSERT OR IGNORE INTO beta_deliveries (email, cnpj, dia, mode, message_id, alerts_count, sent_at)
+       VALUES (?, ?, ?, 'sending', NULL, ?, ?)`,
+    )
+    .run(email.trim().toLowerCase(), cnpj, dia, alertsCount, new Date().toISOString());
+  return Number(res.changes) === 1;
+}
+
+function finalizeBetaDelivery(email: string, dia: string, result: BetaEmailResult): void {
+  const msgId = result.mode === 'file' ? result.filePath : result.messageId;
+  openDb()
+    .prepare(`UPDATE beta_deliveries SET mode = ?, message_id = ?, sent_at = ? WHERE email = ? AND dia = ?`)
+    .run(result.mode, msgId, new Date().toISOString(), email.trim().toLowerCase(), dia);
+}
+
+function releaseBetaDelivery(email: string, dia: string): void {
+  openDb()
+    .prepare(`DELETE FROM beta_deliveries WHERE email = ? AND dia = ? AND mode = 'sending'`)
+    .run(email.trim().toLowerCase(), dia);
+}
 
 export async function runBetaDaily(opts: {
   hoje?: string;
@@ -162,16 +196,18 @@ export async function runBetaDaily(opts: {
   baseUrl?: string;
   outDir?: string;
   filterFn?: FilterFn;
+  sendFn?: SendEmailFn;
 } = {}): Promise<BetaDailyReport> {
   const hoje = opts.hoje ?? todayBrasilia();
   const dryRun = opts.dryRun ?? false;
   const baseUrl = opts.baseUrl ?? process.env.BASE_URL ?? 'http://127.0.0.1:3000';
   const filterFn = opts.filterFn ?? filterCompany;
+  const sendFn = opts.sendFn ?? sendBetaEmail;
   const dateObj = parseIsoDate(hoje);
 
   if (!isBusinessDay(dateObj)) {
     const reason = isWeekend(dateObj) ? 'fim_de_semana' : 'feriado';
-    return { hoje, skipped: true, reason, processed: 0, sent: 0, empty: 0, errors: [], deliveries: [] };
+    return { hoje, skipped: true, reason, processed: 0, sent: 0, alreadySent: 0, empty: 0, errors: [], deliveries: [] };
   }
 
   const active = listActiveWaitlist();
@@ -180,18 +216,34 @@ export async function runBetaDaily(opts: {
     skipped: false,
     processed: active.length,
     sent: 0,
+    alreadySent: 0,
     empty: 0,
     errors: [],
     deliveries: [],
   };
 
   for (const sub of active) {
+    let claimed = false;
     try {
+      if (!dryRun && hasBetaDelivery(sub.email, hoje)) {
+        report.alreadySent++;
+        continue;
+      }
+
       const res = await filterFn(sub.cnpj, { asOf: `${hoje}T07:00:00` });
       if (!res.alerts.length) {
         report.empty++;
         continue;
       }
+
+      if (!dryRun) {
+        claimed = claimBetaDelivery(sub.email, sub.cnpj, hoje, res.alerts.length);
+        if (!claimed) {
+          report.alreadySent++;
+          continue;
+        }
+      }
+
       const companyName = companyCase(res.company.nome_fantasia || res.company.razao_social, { shortAcronyms: true });
       const msg = buildBetaEmail({
         subscriber: sub,
@@ -200,7 +252,7 @@ export async function runBetaDaily(opts: {
         hoje,
         baseUrl,
       });
-      const result = await sendBetaEmail({
+      const result = await sendFn({
         to: sub.email,
         toName: sub.nome,
         subject: msg.subject,
@@ -210,9 +262,11 @@ export async function runBetaDaily(opts: {
         outDir: opts.outDir,
         dateTag: hoje,
       });
+      if (claimed) finalizeBetaDelivery(sub.email, hoje, result);
       report.sent++;
       report.deliveries.push({ email: sub.email, cnpj: sub.cnpj, totalAlerts: res.alerts.length, result });
     } catch (err) {
+      if (claimed) releaseBetaDelivery(sub.email, hoje);
       report.errors.push({ email: sub.email, error: err instanceof Error ? err.message : String(err) });
     }
   }
@@ -238,7 +292,7 @@ if (isMain) {
         return;
       }
       console.log(
-        `[beta:daily] ${r.hoje} (dryRun=${dryRun}): ativos=${r.processed}, enviados=${r.sent}, vazios=${r.empty}, erros=${r.errors.length}`,
+        `[beta:daily] ${r.hoje} (dryRun=${dryRun}): ativos=${r.processed}, enviados=${r.sent}, ja_enviados=${r.alreadySent}, vazios=${r.empty}, erros=${r.errors.length}`,
       );
       for (const d of r.deliveries) {
         console.log(`  - ${d.email} (${d.cnpj}): ${d.totalAlerts} alertas → ${d.result.mode === 'file' ? d.result.filePath : d.result.messageId}`);
