@@ -9,7 +9,7 @@ process.env.LNH_DB_PATH = path.join(tmpDir, 'step3.sqlite');
 process.env.LNH_BETA_EMAILS_DIR = path.join(tmpDir, 'beta-emails');
 process.env.LNH_ENABLE_SCHEDULER = '0';
 
-const { buildSmtpConfig, resolveMailTransport, summarizeMailTransport } = await import('./beta-mail.ts');
+const { buildSmtpConfig, resolveMailTransport, sendBetaEmail, summarizeMailTransport } = await import('./beta-mail.ts');
 const { openDb, closeDb } = await import('./db.ts');
 const { addToWaitlist } = await import('./waitlist.ts');
 const { runBetaDaily, hasBetaDelivery } = await import('./beta-daily.ts');
@@ -28,8 +28,10 @@ after(() => {
 });
 
 describe('SMTP transport selection & config (beta-mail.ts)', () => {
-  it('respeita a ordem de prioridade: Resend > SMTP > Brevo > arquivo local, e --dry-run sempre arquivo', () => {
+  it('respeita a ordem de prioridade: GAS > Resend > SMTP > Brevo > arquivo local, e --dry-run sempre arquivo', () => {
     const allEnv: NodeJS.ProcessEnv = {
+      GAS_MAIL_URL: 'https://script.google.com/macros/s/abc123/exec',
+      GAS_MAIL_SECRET: 'gas-secret-super-secreto',
       RESEND_API_KEY: 're_test_123',
       SMTP_USER: 'radar@gmail.com',
       SMTP_PASS: 'senha-app-super-secreta',
@@ -37,7 +39,15 @@ describe('SMTP transport selection & config (beta-mail.ts)', () => {
     };
 
     assert.equal(resolveMailTransport(allEnv, true), 'file');
-    assert.equal(resolveMailTransport(allEnv, false), 'resend');
+    assert.equal(resolveMailTransport(allEnv, false), 'gas');
+
+    const withoutGas: NodeJS.ProcessEnv = {
+      RESEND_API_KEY: 're_test_123',
+      SMTP_USER: 'radar@gmail.com',
+      SMTP_PASS: 'senha-app-super-secreta',
+      BREVO_API_KEY: 'xkeysib-123',
+    };
+    assert.equal(resolveMailTransport(withoutGas, false), 'resend');
 
     const smtpAndBrevo: NodeJS.ProcessEnv = {
       SMTP_USER: 'radar@gmail.com',
@@ -53,6 +63,38 @@ describe('SMTP transport selection & config (beta-mail.ts)', () => {
     assert.equal(resolveMailTransport(onlyBrevo, false), 'brevo');
 
     assert.equal(resolveMailTransport({}, false), 'file');
+  });
+
+  it('GAS fica inativo se faltar URL ou SECRET, e o summary é exatamente "gas (apps script)"', () => {
+    const secret = 'gas-secret-super-secreto';
+    const url = 'https://script.google.com/macros/s/abc123/exec?token=nao-deve-vazar';
+
+    assert.equal(resolveMailTransport({ GAS_MAIL_URL: url }, false), 'file');
+    assert.equal(resolveMailTransport({ GAS_MAIL_SECRET: secret }, false), 'file');
+    assert.equal(
+      resolveMailTransport({ GAS_MAIL_URL: url, RESEND_API_KEY: 're_test_123' }, false),
+      'resend',
+    );
+    assert.equal(
+      resolveMailTransport(
+        { GAS_MAIL_SECRET: secret, SMTP_USER: 'radar@gmail.com', SMTP_PASS: 'senha-app' },
+        false,
+      ),
+      'smtp',
+    );
+
+    const gasEnv: NodeJS.ProcessEnv = {
+      GAS_MAIL_URL: url,
+      GAS_MAIL_SECRET: secret,
+      RESEND_API_KEY: 're_test_123',
+      SMTP_USER: 'radar@gmail.com',
+      SMTP_PASS: 'senha-app-super-secreta',
+    };
+    assert.equal(resolveMailTransport(gasEnv, false), 'gas');
+    assert.equal(summarizeMailTransport(gasEnv, false), 'gas (apps script)');
+    assert.equal(summarizeMailTransport(gasEnv, false).includes(secret), false);
+    assert.equal(summarizeMailTransport(gasEnv, false).includes(url), false);
+    assert.equal(summarizeMailTransport(gasEnv, true), 'file (dry-run)');
   });
 
   it('aplica defaults do Gmail (smtp.gmail.com:465 SSL), aceita overrides e nunca expõe SMTP_PASS', () => {
@@ -82,6 +124,138 @@ describe('SMTP transport selection & config (beta-mail.ts)', () => {
     const summary = summarizeMailTransport({ SMTP_USER: 'wesley@gmail.com', SMTP_PASS: secret }, false);
     assert.match(summary, /smtp.gmail.com:465/);
     assert.equal(summary.includes(secret), false);
+  });
+});
+
+describe('Google Apps Script mail relay (beta-mail.ts)', () => {
+  const originalFetch = globalThis.fetch;
+  const savedEnv = {
+    GAS_MAIL_URL: process.env.GAS_MAIL_URL,
+    GAS_MAIL_SECRET: process.env.GAS_MAIL_SECRET,
+    RESEND_API_KEY: process.env.RESEND_API_KEY,
+    SMTP_USER: process.env.SMTP_USER,
+    SMTP_PASS: process.env.SMTP_PASS,
+    BREVO_API_KEY: process.env.BREVO_API_KEY,
+  };
+
+  after(() => {
+    globalThis.fetch = originalFetch;
+    for (const [key, value] of Object.entries(savedEnv)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  });
+
+  function restoreMailEnv(): void {
+    delete process.env.GAS_MAIL_URL;
+    delete process.env.GAS_MAIL_SECRET;
+    delete process.env.RESEND_API_KEY;
+    delete process.env.SMTP_USER;
+    delete process.env.SMTP_PASS;
+    delete process.env.BREVO_API_KEY;
+  }
+
+  it('envia via GAS com POST text/plain, redirect follow e body {secret,to,subject,text,html}', async () => {
+    restoreMailEnv();
+    const secret = 'gas-secret-super-secreto';
+    const url = 'https://script.google.com/macros/s/abc123/exec?foo=bar';
+    process.env.GAS_MAIL_URL = url;
+    process.env.GAS_MAIL_SECRET = secret;
+    process.env.RESEND_API_KEY = 're_should_not_win';
+
+    let capturedUrl = '';
+    let capturedInit: RequestInit | undefined;
+    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      capturedUrl = String(input);
+      capturedInit = init;
+      return new Response(JSON.stringify({ ok: true, quota: 42 }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      });
+    }) as typeof fetch;
+
+    const result = await sendBetaEmail({
+      to: 'dest@empresa.com.br',
+      toName: 'Destinatário',
+      subject: 'Assunto GAS',
+      text: 'corpo texto',
+      html: '<p>corpo html</p>',
+      dryRun: false,
+    });
+
+    assert.deepEqual(result, { mode: 'gas', messageId: '' });
+    assert.equal(capturedUrl, url);
+    assert.equal(capturedInit?.method, 'POST');
+    assert.equal(capturedInit?.redirect, 'follow');
+    const headers = new Headers(capturedInit?.headers);
+    assert.equal(headers.get('content-type'), 'text/plain;charset=utf-8');
+    assert.ok(capturedInit?.signal, 'deve usar AbortSignal de timeout');
+    const body = JSON.parse(String(capturedInit?.body)) as Record<string, string>;
+    assert.deepEqual(body, {
+      secret,
+      to: 'dest@empresa.com.br',
+      subject: 'Assunto GAS',
+      text: 'corpo texto',
+      html: '<p>corpo html</p>',
+    });
+  });
+
+  it('ok=false e HTTP 500 lançam erro útil sem incluir o secret nem a URL com query', async () => {
+    restoreMailEnv();
+    const secret = 'gas-secret-nao-pode-vazar';
+    const url = 'https://script.google.com/macros/s/abc123/exec?secret=tambem-nao';
+    process.env.GAS_MAIL_URL = url;
+    process.env.GAS_MAIL_SECRET = secret;
+
+    globalThis.fetch = (async () =>
+      new Response(JSON.stringify({ ok: false, error: `quota esgotada ${secret} ${url}` }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      })) as typeof fetch;
+
+    await assert.rejects(
+      () =>
+        sendBetaEmail({
+          to: 'dest@empresa.com.br',
+          toName: 'Dest',
+          subject: 'x',
+          text: 't',
+          html: '<p>t</p>',
+          dryRun: false,
+        }),
+      (err: unknown) => {
+        assert.ok(err instanceof Error);
+        assert.match(err.message, /GAS/);
+        assert.match(err.message, /quota esgotada/);
+        assert.equal(err.message.includes(secret), false);
+        assert.equal(err.message.includes('secret=tambem-nao'), false);
+        assert.equal(err.message.includes(url), false);
+        return true;
+      },
+    );
+
+    globalThis.fetch = (async () =>
+      new Response(`falha interna ${secret} em ${url}`, { status: 500 })) as typeof fetch;
+
+    await assert.rejects(
+      () =>
+        sendBetaEmail({
+          to: 'dest@empresa.com.br',
+          toName: 'Dest',
+          subject: 'x',
+          text: 't',
+          html: '<p>t</p>',
+          dryRun: false,
+        }),
+      (err: unknown) => {
+        assert.ok(err instanceof Error);
+        assert.match(err.message, /GAS HTTP 500/);
+        assert.equal(err.message.includes(secret), false);
+        assert.equal(err.message.includes('secret=tambem-nao'), false);
+        assert.equal(err.message.includes(url), false);
+        return true;
+      },
+    );
   });
 });
 

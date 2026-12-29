@@ -5,7 +5,7 @@ import { DATA } from './paths.ts';
 
 export const BETA_EMAILS_DIR = process.env.LNH_BETA_EMAILS_DIR ?? path.join(DATA, 'beta-emails');
 
-export type MailTransportKind = 'resend' | 'smtp' | 'brevo' | 'file';
+export type MailTransportKind = 'gas' | 'resend' | 'smtp' | 'brevo' | 'file';
 
 export type SmtpConfig = {
   host: string;
@@ -30,7 +30,10 @@ export type BetaEmailResult =
   | { mode: 'file'; filePath: string }
   | { mode: 'brevo'; messageId: string }
   | { mode: 'resend'; messageId: string }
-  | { mode: 'smtp'; messageId: string };
+  | { mode: 'smtp'; messageId: string }
+  | { mode: 'gas'; messageId: string };
+
+const GAS_TIMEOUT_MS = 30_000;
 
 function safeSlug(s: string): string {
   return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50) || 'destinatario';
@@ -39,6 +42,42 @@ function safeSlug(s: string): string {
 function redactSecret(text: string, secret: string): string {
   if (!secret) return text;
   return text.split(secret).join('[REDACTED]');
+}
+
+/** URL segura para logs/erros: nunca inclui query string nem o secret. */
+function maskGasUrl(url: string): string {
+  try {
+    const parsed = new URL(url);
+    parsed.search = '';
+    parsed.hash = '';
+    parsed.username = '';
+    parsed.password = '';
+    return parsed.toString();
+  } catch {
+    return '[GAS_MAIL_URL]';
+  }
+}
+
+function redactGas(text: string, secret: string, url: string): string {
+  let out = redactSecret(text, secret);
+  if (url) {
+    out = out.split(url).join(maskGasUrl(url));
+    try {
+      const parsed = new URL(url);
+      if (parsed.search) out = out.split(parsed.search).join('');
+      if (parsed.href !== url) out = out.split(parsed.href).join(maskGasUrl(url));
+    } catch {
+      // URL inválida: o fallback já mascara o valor inteiro.
+    }
+  }
+  return out;
+}
+
+export function buildGasConfig(env: NodeJS.ProcessEnv = process.env): { url: string; secret: string } | null {
+  const url = env.GAS_MAIL_URL?.trim() ?? '';
+  const secret = env.GAS_MAIL_SECRET?.trim() ?? '';
+  if (!url || !secret) return null;
+  return { url, secret };
 }
 
 /**
@@ -61,13 +100,15 @@ export function buildSmtpConfig(env: NodeJS.ProcessEnv = process.env): SmtpConfi
 
 /**
  * Ordem de transporte fora de --dry-run:
- * 1. RESEND_API_KEY -> Resend
- * 2. SMTP_USER + SMTP_PASS -> SMTP (padrão Gmail smtp.gmail.com:465 SSL)
- * 3. BREVO_API_KEY -> Brevo
- * 4. Arquivo local em data/beta-emails/
+ * 1. GAS_MAIL_URL + GAS_MAIL_SECRET -> Google Apps Script (HTTPS; Railway bloqueia SMTP)
+ * 2. RESEND_API_KEY -> Resend
+ * 3. SMTP_USER + SMTP_PASS -> SMTP (padrão Gmail smtp.gmail.com:465 SSL)
+ * 4. BREVO_API_KEY -> Brevo
+ * 5. Arquivo local em data/beta-emails/
  */
 export function resolveMailTransport(env: NodeJS.ProcessEnv = process.env, dryRun = false): MailTransportKind {
   if (dryRun) return 'file';
+  if (buildGasConfig(env)) return 'gas';
   if (env.RESEND_API_KEY?.trim()) return 'resend';
   if (buildSmtpConfig(env)) return 'smtp';
   if (env.BREVO_API_KEY?.trim()) return 'brevo';
@@ -77,6 +118,7 @@ export function resolveMailTransport(env: NodeJS.ProcessEnv = process.env, dryRu
 /** Resumo seguro do transporte ativo para logs (jamais inclui senhas ou chaves). */
 export function summarizeMailTransport(env: NodeJS.ProcessEnv = process.env, dryRun = false): string {
   const kind = resolveMailTransport(env, dryRun);
+  if (kind === 'gas') return 'gas (apps script)';
   if (kind === 'smtp') {
     const cfg = buildSmtpConfig(env);
     return cfg ? `smtp (${cfg.host}:${cfg.port}, user=${cfg.user})` : 'smtp';
@@ -87,6 +129,9 @@ export function summarizeMailTransport(env: NodeJS.ProcessEnv = process.env, dry
 export async function sendBetaEmail(input: BetaEmailInput): Promise<BetaEmailResult> {
   const kind = resolveMailTransport(process.env, input.dryRun);
 
+  if (kind === 'gas') {
+    return sendGas(input, process.env);
+  }
   if (kind === 'resend') {
     return sendResend(input, process.env.RESEND_API_KEY!.trim());
   }
@@ -128,6 +173,55 @@ function writeLocalFile(input: BetaEmailInput): BetaEmailResult {
     'utf8',
   );
   return { mode: 'file', filePath };
+}
+
+async function sendGas(input: BetaEmailInput, env: NodeJS.ProcessEnv): Promise<BetaEmailResult> {
+  const cfg = buildGasConfig(env);
+  if (!cfg) {
+    throw new Error('Configuração GAS incompleta (defina GAS_MAIL_URL e GAS_MAIL_SECRET).');
+  }
+
+  const safeUrl = maskGasUrl(cfg.url);
+  let res: Response;
+  try {
+    res = await fetch(cfg.url, {
+      method: 'POST',
+      headers: { 'content-type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        secret: cfg.secret,
+        to: input.to,
+        subject: input.subject,
+        text: input.text,
+        html: input.html,
+      }),
+      redirect: 'follow',
+      signal: AbortSignal.timeout(GAS_TIMEOUT_MS),
+    });
+  } catch (err) {
+    const raw = err instanceof Error ? err.message : String(err);
+    throw new Error(`GAS (${safeUrl}): ${redactGas(raw, cfg.secret, cfg.url).slice(0, 300)}`);
+  }
+
+  const rawBody = await res.text().catch(() => '');
+  const safeBody = redactGas(rawBody, cfg.secret, cfg.url).slice(0, 300);
+
+  if (res.status !== 200) {
+    throw new Error(`GAS HTTP ${res.status} (${safeUrl}): ${safeBody || 'sem corpo'}`);
+  }
+
+  let data: { ok?: unknown; quota?: unknown; error?: unknown };
+  try {
+    data = JSON.parse(rawBody) as { ok?: unknown; quota?: unknown; error?: unknown };
+  } catch {
+    throw new Error(`GAS resposta não-JSON (${safeUrl}): ${safeBody || 'corpo vazio'}`);
+  }
+
+  if (data.ok !== true) {
+    const errMsg = typeof data.error === 'string' && data.error.trim() ? data.error : 'ok=false';
+    throw new Error(`GAS (${safeUrl}): ${redactGas(errMsg, cfg.secret, cfg.url).slice(0, 300)}`);
+  }
+
+  return { mode: 'gas', messageId: '' };
 }
 
 async function sendSmtp(input: BetaEmailInput, env: NodeJS.ProcessEnv): Promise<BetaEmailResult> {

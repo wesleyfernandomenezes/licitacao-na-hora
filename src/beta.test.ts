@@ -10,6 +10,9 @@ process.env.LNH_DB_PATH = path.join(tmpDir, 'test.sqlite');
 process.env.LNH_BETA_EMAILS_DIR = path.join(tmpDir, 'beta-emails');
 process.env.BETA_MODE = '1';
 delete process.env.BREVO_API_KEY;
+delete process.env.GAS_MAIL_URL;
+delete process.env.GAS_MAIL_SECRET;
+delete process.env.RESEND_API_KEY;
 
 const { start } = await import('./web.ts');
 const { openDb } = await import('./db.ts');
