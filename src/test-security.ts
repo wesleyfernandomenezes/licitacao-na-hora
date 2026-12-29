@@ -8,6 +8,10 @@ import type http from 'node:http';
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lnh-sec-test-'));
 process.env.LNH_DB_PATH = path.join(tmpDir, 'test.sqlite');
 process.env.BETA_MODE = '1';
+delete process.env.GAS_MAIL_URL;
+delete process.env.GAS_MAIL_SECRET;
+delete process.env.RESEND_API_KEY;
+delete process.env.BREVO_API_KEY;
 
 const { start, resetRateLimits } = await import('./web.ts');
 const { openDb } = await import('./db.ts');
