@@ -78,6 +78,15 @@ function normalizeRaw(s: string): string {
   return t.replace(/\s+/g, ' ').trim();
 }
 
+/** Família curta: esporte/esportivo, turismo/turístico, pesca/pescador. */
+export function familyKey(word: string): string {
+  const s = stem(normalize(word));
+  if (s.startsWith('esport')) return 'esport';
+  if (s.startsWith('turis')) return 'turis';
+  if (s === 'pesca' || s.startsWith('pescador')) return 'pesca';
+  return s;
+}
+
 export function stem(word: string): string {
   let w = word;
   // materiais, instrumentais, hospitais: só tirar o -s deixava "materiai".

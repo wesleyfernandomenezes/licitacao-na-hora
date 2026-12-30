@@ -20,6 +20,8 @@ const MED = '22222222000191';
 const LOC = '33333333000191';
 const EVT = '44444444000191';
 const INFO = '55555555000191';
+const SPORT = '66666666000191';
+const TUR = '77777777000191';
 
 function cacheCnpj(cnpj: string, body: Record<string, unknown>): void {
   const file = path.join(CACHE, 'brasilapi', 'cnpj', `${cnpj}.json`);
@@ -84,6 +86,20 @@ const REAL = {
     'Contratação de empresa especializada para organização, planejamento e produção de eventos, incluindo fornecimento de infraestrutura, mobiliário, equipamentos de áudio, vídeo e iluminação, transmissão ao vivo, equipe técnica, alimentos e bebidas, decoração, recepção, limpeza, arranjos florais, púlpito e demais serviços auxiliares, conforme especificações do ETP e Termo de Referência (TR).',
   toner:
     '[LICITANET] - AQUISIÇÃO DE SUPRIMENTOS DE IMPRESSÃO (CARTUCHOS DE TONER E UNIDADES FOTOCONDUTORAS), DESTINADOS AO ATENDIMENTO DAS NECESSIDADES DAS UNIDADES ASSISTENCIAIS E ADMINISTRATIVAS DA SECRETARIA MUNICIPAL DE SAÚDE – SEMSAU.',
+  materiaisEsportivos:
+    '[Portal de Compras Públicas] - Aquisição de materiais esportivos destinados ao atendimento das diversas modalidades esportivas desenvolvidas pelo Município, contemplando o público em geral atendido pelos profissionais da área, tanto em projetos sociais quanto nas atividades de rendimento esportivo.',
+  uniformesEsportivos:
+    'Aquisição de uniformes esportivos para implementação e desenvolvimento do Programa Virada de Jogo Mudando Realidades através do desenvolvimento esportivo no município de Prudentópolis.',
+  complexo:
+    'EXECUÇÃO DE CALÇADAS EM CONCRETO JUNTO ÀS QUADRAS DE AREIA DO COMPLEXO ESPORTIVO MUNICIPAL ARTHUR LENHARDT E AO CENTRO DE EVENTOS CARLOS EUGÊNIO ECKERT, NO MUNICÍPIO DE PINHALZINHO/SC, CONFORME PROJETOS, MEMORIAL DESCRITIVO, PLANILHA ORÇAMENTÁRIA, CRONOGRAMA FÍSICO-FINANCEIRO E DEMAIS DOCUMENTOS TÉCNICOS INTEGRANTES DESTE PROCESSO.',
+  suv:
+    'Aquisição de 24 (vinte e quatro) veículos automotores, zero quilômetros, do tipo utilitário esportivo grande, conforme Portaria SPE nº 08, de 1 de setembro de 2026, visando o atendimento das demandas de deslocamento e apoio às atividades desenvolvidas pela Secretaria de Desenvolvimento Econômico.',
+  gestaoTurismo:
+    'Contratação de empresa especializada para prestação de serviços de planejamento e gestão do turismo para execução do Inventário da Oferta Turística do Município de Passos/MG, conforme metologia do Ministério do Turismo (INVTUR), com pesquisa de campo, georreferenciamento da oferta, estudo de capacidade de hospedagem e alimentação e entrega do produto.',
+  secretariaTurismo:
+    'Contratação de empresa especializada para locação de estruturas móveis de som e iluminação - trios elétricos - para atender demandas da Secretaria de Turismo e Desenvolvimento Econômico durante a realização de eventos públicos no ano de 2027.',
+  lfda:
+    'Aquisição de equipamentos/material permanente, em proveito dos laboratórios do LFDA-MG.',
   impressao:
     'Aquisição de suprimentos de impressão, conforme condições, quantidades e exigências estabelecidas neste Edital e seus anexos.',
   perobal:
@@ -124,6 +140,20 @@ before(() => {
     cnae_fiscal_descricao: 'Serviços de organização de feiras, congressos, exposições e festas',
     cnaes_secundarios: [],
   });
+  cacheCnpj(SPORT, {
+    cnpj: SPORT,
+    razao_social: 'ESPORTE TESTE LTDA',
+    cnae_fiscal: 4763602,
+    cnae_fiscal_descricao: 'Comércio varejista de artigos esportivos',
+    cnaes_secundarios: [],
+  });
+  cacheCnpj(TUR, {
+    cnpj: TUR,
+    razao_social: 'TURISMO TESTE LTDA',
+    cnae_fiscal: 7990200,
+    cnae_fiscal_descricao: 'Serviços de reservas e outros serviços de turismo não especificados anteriormente',
+    cnaes_secundarios: [],
+  });
   cacheCnpj(INFO, {
     cnpj: INFO,
     razao_social: 'INFORMATICA TESTE LTDA',
@@ -160,6 +190,13 @@ before(() => {
     tender('ok-eventos', REAL.eventos, 'Salvador', 'BA'),
     tender('ok-toner', REAL.toner, 'Ouro Preto do Oeste', 'RO'),
     tender('ok-impressao', REAL.impressao, 'Primeiro de Maio', 'PR'),
+    tender('ok-mat-esp', REAL.materiaisEsportivos, 'Videira', 'SC'),
+    tender('ok-unif-esp', REAL.uniformesEsportivos, 'Prudentópolis', 'PR'),
+    tender('fp-complexo', REAL.complexo, 'Pinhalzinho', 'SC'),
+    tender('fp-suv', REAL.suv, 'Teste', 'SP'),
+    tender('ok-turismo', REAL.gestaoTurismo, 'Passos', 'MG'),
+    tender('fp-sec-tur', REAL.secretariaTurismo, 'Teste', 'MG'),
+    tender('ok-lfda', REAL.lfda, 'Pedro Leopoldo', 'MG'),
   ];
   for (const row of rows) upsertTender(row);
 });
@@ -216,6 +253,23 @@ describe('Casos reais do seed fora do banco', () => {
     const ids = new Set(r.alerts.map((a) => a.tender.numero_controle_pncp));
     assert.equal(ids.has('fp-musicais'), false);
     assert.equal(ids.has('ok-medico'), true);
+    assert.equal(ids.has('ok-lfda'), true);
+  });
+
+  it('mantém material e uniforme esportivos e bloqueia complexo e SUV', async () => {
+    const r = await filterCompany(SPORT, { asOf: '2026-12-21T00:00:00', itemBudget: 0 });
+    const ids = new Set(r.alerts.map((a) => a.tender.numero_controle_pncp));
+    assert.equal(ids.has('ok-mat-esp'), true);
+    assert.equal(ids.has('ok-unif-esp'), true);
+    assert.equal(ids.has('fp-complexo'), false);
+    assert.equal(ids.has('fp-suv'), false);
+  });
+
+  it('mantém gestão do turismo e bloqueia Secretaria de Turismo', async () => {
+    const r = await filterCompany(TUR, { asOf: '2026-12-21T00:00:00', itemBudget: 0 });
+    const ids = new Set(r.alerts.map((a) => a.tender.numero_controle_pncp));
+    assert.equal(ids.has('ok-turismo'), true);
+    assert.equal(ids.has('fp-sec-tur'), false);
   });
 
   it('mantém organização e produção de eventos e suprimentos de impressão', async () => {

@@ -3,7 +3,7 @@ import path from 'node:path';
 import { listOpenTenders, loadItems, openDb, saveItems, type TenderRow } from './db.ts';
 import { getJson } from './http.ts';
 import { CACHE } from './paths.ts';
-import { contentTokens, isAmbiguousUnigram, loadTerms, normalize, prepareText, stem, stripAccents, type CnaeTerms } from './terms.ts';
+import { contentTokens, familyKey, isAmbiguousUnigram, loadTerms, normalize, prepareText, stem, stripAccents, type CnaeTerms } from './terms.ts';
 import {
   cnaeLink,
   cnaeRole,
@@ -195,17 +195,28 @@ function tokenize(text: string, prepare: boolean) {
   return hit;
 }
 
-function packUnigramsNearby(text: string, terms: string[]): boolean {
-  const toks = contentTokens(prepareText(text)).map(stem);
-  const wanted = new Set(terms.filter((t) => !t.includes(' ')).map((t) => stem(contentTokens(t)[0] ?? t)));
-  const hits: Array<{ i: number; s: string }> = [];
-  for (let i = 0; i < toks.length; i++) {
-    if (wanted.has(toks[i])) hits.push({ i, s: toks[i] });
-  }
-  for (let a = 0; a < hits.length; a++) {
-    for (let b = a + 1; b < hits.length; b++) {
-      if (hits[b].i - hits[a].i <= 6 && hits[a].s !== hits[b].s) return true;
-    }
+const GOODS_NUCLEUS = new Set(
+  'material materiais equipamento equipamentos uniforme uniformes artigo artigos acessorio acessorios kit kits peca pecas'.split(' '),
+);
+const SERVICE_NUCLEUS = new Set(
+  'servico servicos curso cursos organizacao gestao gerenciamento planejamento producao realizacao'.split(' '),
+);
+const PLACE_BEFORE = new Set('secretaria departamento fundo centro complexo parque predio'.split(' '));
+
+/** Palavra ambígua só vale como objeto: núcleo compatível com o papel do CNAE, e fora de nome de órgão ou local. */
+function ambiguousAsObject(text: string, term: string, cnaeId: string): boolean {
+  const want = familyKey(term);
+  const raw = contentTokens(prepareText(text));
+  const keys = raw.map((w) => familyKey(w));
+  const role = cnaeRole(cnaeId);
+  const nuclei = role === 'goods' ? GOODS_NUCLEUS : SERVICE_NUCLEUS;
+  for (let i = 0; i < raw.length; i++) {
+    if (keys[i] !== want) continue;
+    const before = raw.slice(Math.max(0, i - 4), i).map((w) => normalize(w));
+    if (before.some((w) => PLACE_BEFORE.has(w))) continue;
+    // O núcleo tem de estar imediatamente antes: "materiais esportivos", não "materiais de TIC, novos".
+    const prev = i > 0 ? stem(normalize(raw[i - 1])) : '';
+    if (prev && nuclei.has(prev)) return true;
   }
   return false;
 }
@@ -214,9 +225,11 @@ function matchTerm(text: string, term: string): string | null {
   const { toks: textToks, stems: tStem } = tokenize(text, true);
   const { toks: termToks, stems: qStem } = tokenize(term, false);
   if (!termToks.length || !textToks.length) return null;
-  const maxGap = qStem.length === 2 ? 1 : 0;
-  for (let i = 0; i < tStem.length; i++) {
-    if (tStem[i] !== qStem[0]) continue;
+  const tKeys = qStem.length === 1 ? tStem.map((s, i) => familyKey(textToks[i] ?? s)) : tStem;
+  const qKeys = qStem.length === 1 ? [familyKey(termToks[0] ?? qStem[0])] : qStem;
+  const maxGap = qKeys.length === 2 ? 1 : 0;
+  for (let i = 0; i < tKeys.length; i++) {
+    if (tKeys[i] !== qKeys[0]) continue;
     let k = i;
     let ok = true;
     for (let q = 1; q < qStem.length; q++) {
@@ -266,7 +279,6 @@ function bestReasons(
   const sewer = isSewerCleaning(text);
   for (const pack of packs) {
     const packHits: (Reason & { _score: number })[] = [];
-    let siblingHit = false;
     for (const term of pack.terms) {
       let snippet = matchTerm(source, term);
       if (!snippet) {
@@ -277,9 +289,6 @@ function bestReasons(
       if (sewer) continue;
       const adjectiveOnly = ADJ_PRINCIPAL_ONLY && !term.includes(' ') && /(ar|ares|ico|ica|icos|icas)$/.test(term);
       const secondaryLoose = strongOnly && !term.includes(' ') && !pack.principal;
-      // Adjetivo ou unigrama de CNAE secundária não vira motivo sozinho, mas conta como
-      // outro termo do ramo para sustentar palavra ambígua ("medicina" + "médico").
-      if (!isAmbiguousUnigram(term, pack.meta.id) || term.includes(' ')) siblingHit = true;
       if (secondaryLoose || adjectiveOnly) continue;
       packHits.push({
         cnae: pack.meta.id,
@@ -292,12 +301,11 @@ function bestReasons(
         _score: termScore(term, pack.principal),
       });
     }
-    // Palavra ambígua não casa sozinha: precisa da expressão composta, de outro
-    // termo do pacote, ou de duas palavras do mesmo pacote perto uma da outra
-    // ("organização ... eventos", "suprimentos de informática").
-    const nearPair = packUnigramsNearby(source, pack.terms) || packUnigramsNearby(text, pack.terms);
+    // Palavra ambígua só entra se for o objeto do edital, não contexto de órgão ou local.
     for (const hit of packHits) {
-      if (isAmbiguousUnigram(hit.term, pack.meta.id) && !siblingHit && !nearPair) continue;
+      if (isAmbiguousUnigram(hit.term, pack.meta.id) && !hit.term.includes(' ') && !ambiguousAsObject(text, hit.term, pack.meta.id)) {
+        continue;
+      }
       found.push(hit);
     }
   }
