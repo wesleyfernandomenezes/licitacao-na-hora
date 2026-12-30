@@ -3,7 +3,7 @@ import path from 'node:path';
 import { listOpenTenders, loadItems, openDb, saveItems, type TenderRow } from './db.ts';
 import { getJson } from './http.ts';
 import { CACHE } from './paths.ts';
-import { contentTokens, loadTerms, normalize, prepareText, stem, stripAccents, type CnaeTerms } from './terms.ts';
+import { contentTokens, isBoundUnigram, loadTerms, normalize, prepareText, stem, stripAccents, type CnaeTerms } from './terms.ts';
 import {
   cnaeLink,
   cnaeRole,
@@ -250,11 +250,9 @@ function bestReasons(
   const source = core.split(' ').filter(Boolean).length >= 3 ? core : text;
   const sewer = isSewerCleaning(text);
   for (const pack of packs) {
+    const packHits: (Reason & { _score: number })[] = [];
+    let siblingHit = false;
     for (const term of pack.terms) {
-      // Objeto de papel desconhecido: palavra solta só vale da CNAE principal (efetiva); de secundária, só termo de 2+ palavras.
-      if (strongOnly && !term.includes(' ') && !pack.principal) continue;
-      // Adjetivo sozinho (hospitalar, odontológico) não diz o que se compra: só conta dentro de frase.
-      if (ADJ_PRINCIPAL_ONLY && !term.includes(' ') && /(ar|ares|ico|ica|icos|icas)$/.test(term)) continue;
       let snippet = matchTerm(source, term);
       if (!snippet) {
         const inFull = matchTerm(text, term);
@@ -262,7 +260,13 @@ function bestReasons(
         snippet = inFull;
       }
       if (sewer) continue;
-      found.push({
+      const adjectiveOnly = ADJ_PRINCIPAL_ONLY && !term.includes(' ') && /(ar|ares|ico|ica|icos|icas)$/.test(term);
+      const secondaryLoose = strongOnly && !term.includes(' ') && !pack.principal;
+      // Adjetivo ou unigrama de CNAE secundária não vira motivo sozinho, mas conta como
+      // outro termo do ramo para sustentar palavra ambígua ("medicina" + "médico").
+      if (!isBoundUnigram(term) || term.includes(' ')) siblingHit = true;
+      if (secondaryLoose || adjectiveOnly) continue;
+      packHits.push({
         cnae: pack.meta.id,
         cnaeFmt: pack.meta.fmt,
         cnaeDescricao: pack.meta.descricao,
@@ -272,6 +276,12 @@ function bestReasons(
         itemNumero,
         _score: termScore(term, pack.principal),
       });
+    }
+    // Palavra ligada/ambígua ("múltiplos", "carteira") não casa sozinha: precisa da
+    // expressão composta ou de outro termo do mesmo pacote CNAE no mesmo texto.
+    for (const hit of packHits) {
+      if (isBoundUnigram(hit.term) && !siblingHit) continue;
+      found.push(hit);
     }
   }
   found.sort((a, b) => b._score - a._score);
