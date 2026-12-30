@@ -95,6 +95,8 @@ export function stem(word: string): string {
   }
   const rules: [RegExp, string][] = [
     [/coes$/, 'cao'],
+    [/oes$/, 'ao'],
+    [/veis$/, 'vel'],
     [/aes$/, 'ao'],
     [/mente$/, ''],
     [/idades$/, 'idad'],
@@ -132,15 +134,22 @@ export function contentTokens(text: string): string[] {
   return normalize(text).split(' ').filter((w) => w.length >= 3 && !STOP.has(w));
 }
 
+/** Frases guardam palavra curta do nome oficial ("câmaras de ar" → "camaras ar"). */
+export function phraseTokens(text: string): string[] {
+  return normalize(text).split(' ').filter((w) => w.length >= 2 && !STOP.has(w));
+}
+
 function phrasesFrom(description: string): string[] {
-  const toks = contentTokens(description);
+  const toks = phraseTokens(description);
   const out: string[] = [];
   for (let n = 3; n >= 2; n--) {
     for (let i = 0; i + n <= toks.length; i++) {
-      out.push(toks.slice(i, i + n).join(' '));
+      const gram = toks.slice(i, i + n);
+      if (!gram.some((w) => w.length >= 3)) continue;
+      out.push(gram.join(' '));
     }
   }
-  for (const w of toks) {
+  for (const w of contentTokens(description)) {
     if (w.length >= 5 && !GENERIC_UNI.has(w) && !GENERIC_UNI.has(stem(w))) {
       out.push(w);
     }
@@ -189,7 +198,7 @@ export function buildTerms(): CnaeTerms[] {
     }
     const extra: string[] = [];
     for (const key of [c.id, c.classe_id, c.divisao_id]) {
-      if (key && byPrefix[key]) extra.push(...byPrefix[key].map((t) => contentTokens(t).join(' ')).filter(Boolean));
+      if (key && byPrefix[key]) extra.push(...byPrefix[key].map((t) => phraseTokens(t).join(' ')).filter(Boolean));
     }
     result.push({
       id: c.id,

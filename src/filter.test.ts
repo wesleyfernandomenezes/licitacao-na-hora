@@ -22,6 +22,8 @@ const EVT = '44444444000191';
 const INFO = '55555555000191';
 const SPORT = '66666666000191';
 const TUR = '77777777000191';
+const PNEU = '88888888000191';
+const TREINO = '99999999000191';
 
 function cacheCnpj(cnpj: string, body: Record<string, unknown>): void {
   const file = path.join(CACHE, 'brasilapi', 'cnpj', `${cnpj}.json`);
@@ -102,6 +104,18 @@ const REAL = {
     'Aquisição de equipamentos/material permanente, em proveito dos laboratórios do LFDA-MG.',
   impressao:
     'Aquisição de suprimentos de impressão, conforme condições, quantidades e exigências estabelecidas neste Edital e seus anexos.',
+  pneusCamaras:
+    'Registro de Preços de pneus, câmaras de ar e protetores de câmara.',
+  camaraMunicipal:
+    'Aquisição de rack padrão 19" e acessórios compatíveis para instalação, organização e acomodação de equipamentos de tecnologia da informação da Câmara Municipal de Unaí-MG, conforme especificações do Termo de referência.',
+  servicoTreinamento:
+    'SERVIÇO DE TREINAMENTO TEÓRICO E PRÁTICO DE BRIGADA DE INCÊNDIO PARA FUNCIONÁRIOS   DO HOSPITAL INFANTIL ALBERT SABIN',
+  centroTreinamento:
+    'Aquisição de equipamentos e acessórios para academia do Centro de Treinamento Paralímpico Brasileiro',
+  pacoteTurismo:
+    'Constitui objeto desta licitação a contratação de empresa especializada na prestação de serviços de pacote integrado de turismo local, compreendendo transporte, alimentação e ingressos de visitação, destinados a realização de passeio turíst',
+  esportivosEnum:
+    'Contratação de empresa especializada para aquisição de materiais didáticos, lúdicos e esportivos destinados ao suporte das atividades pedagógicas e das aulas de Educação Física da Educação Infantil e do Ensino Fundamental Anos Iniciais, vis',
   perobal:
     'CREDENCIAMENTO para contratação de pessoa jurídica, isto é, INSTITUIÇÕES FINANCEIRAS PARA RECEBIMENTO, GESTÃO, ADMINISTRAÇÃO, INTERMEDIAÇÃO OU CUSTÓDIA DOS RECURSOS PREVIDENCIÁRIOS DO INSTITUTO DE PREVIDÊNCIA DE PEROBAL – IPREVP, sendo, Administradores, Gestores, Distribuidores, Custodiantes, Corretoras de Títulos e Valores Mobiliários, Instituições Financeiras Bancárias Administradoras de Carteira e Emissores de Ativos Financeiros de Renda Fixa que estejam autorizados, nos termos da legislação.',
 };
@@ -161,6 +175,20 @@ before(() => {
     cnae_fiscal_descricao: 'Comércio varejista especializado de equipamentos e suprimentos de informática',
     cnaes_secundarios: [],
   });
+  cacheCnpj(PNEU, {
+    cnpj: PNEU,
+    razao_social: 'PNEUS TESTE LTDA',
+    cnae_fiscal: 4530705,
+    cnae_fiscal_descricao: 'Comércio a varejo de pneumáticos e câmaras de ar',
+    cnaes_secundarios: [],
+  });
+  cacheCnpj(TREINO, {
+    cnpj: TREINO,
+    razao_social: 'TREINAMENTO TESTE LTDA',
+    cnae_fiscal: 8599604,
+    cnae_fiscal_descricao: 'Treinamento em desenvolvimento profissional e gerencial',
+    cnaes_secundarios: [],
+  });
   cacheCnpj(LOC, {
     cnpj: LOC,
     razao_social: 'LOCADORA TESTE LTDA',
@@ -197,6 +225,12 @@ before(() => {
     tender('ok-turismo', REAL.gestaoTurismo, 'Passos', 'MG'),
     tender('fp-sec-tur', REAL.secretariaTurismo, 'Teste', 'MG'),
     tender('ok-lfda', REAL.lfda, 'Pedro Leopoldo', 'MG'),
+    tender('ok-pneus', REAL.pneusCamaras, 'Teste', 'RS'),
+    tender('fp-camara', REAL.camaraMunicipal, 'Unaí', 'MG'),
+    tender('ok-treino', REAL.servicoTreinamento, 'Fortaleza', 'CE'),
+    tender('fp-centro-treino', REAL.centroTreinamento, 'Teste', 'DF'),
+    tender('ok-pacote-tur', REAL.pacoteTurismo, 'Teste', 'SP'),
+    tender('ok-esp-enum', REAL.esportivosEnum, 'Teste', 'SP'),
   ];
   for (const row of rows) upsertTender(row);
 });
@@ -270,6 +304,27 @@ describe('Casos reais do seed fora do banco', () => {
     const ids = new Set(r.alerts.map((a) => a.tender.numero_controle_pncp));
     assert.equal(ids.has('ok-turismo'), true);
     assert.equal(ids.has('fp-sec-tur'), false);
+  });
+
+  it('mantém pneus e câmaras de ar e bloqueia Câmara Municipal', async () => {
+    const r = await filterCompany(PNEU, { asOf: '2026-12-21T00:00:00', itemBudget: 0 });
+    const ids = new Set(r.alerts.map((a) => a.tender.numero_controle_pncp));
+    assert.equal(ids.has('ok-pneus'), true);
+    assert.equal(ids.has('fp-camara'), false);
+  });
+
+  it('mantém serviço de treinamento e bloqueia centro de treinamento', async () => {
+    const r = await filterCompany(TREINO, { asOf: '2026-12-21T00:00:00', itemBudget: 0 });
+    const ids = new Set(r.alerts.map((a) => a.tender.numero_controle_pncp));
+    assert.equal(ids.has('ok-treino'), true);
+    assert.equal(ids.has('fp-centro-treino'), false);
+  });
+
+  it('mantém pacote de turismo e enumeração com esportivos', async () => {
+    const tur = await filterCompany(TUR, { asOf: '2026-12-21T00:00:00', itemBudget: 0 });
+    const sport = await filterCompany(SPORT, { asOf: '2026-12-21T00:00:00', itemBudget: 0 });
+    assert.equal(tur.alerts.some((a) => a.tender.numero_controle_pncp === 'ok-pacote-tur'), true);
+    assert.equal(sport.alerts.some((a) => a.tender.numero_controle_pncp === 'ok-esp-enum'), true);
   });
 
   it('mantém organização e produção de eventos e suprimentos de impressão', async () => {

@@ -7,7 +7,7 @@
   "maxCompanionDf": 400,
   "buyNearKeep": 0.7,
   "tenderCount": 18191,
-  "cnaeCount": 870,
+  "cnaeCount": 873,
   "byCnae": {
     "1011201": [
       "alimento",
@@ -493,6 +493,9 @@
     "1830003": [
       "software"
     ],
+    "1922501": [
+      "combustiveis"
+    ],
     "1922502": [
       "oleos"
     ],
@@ -528,6 +531,7 @@
       "saneante"
     ],
     "2019301": [
+      "combustiveis",
       "desinfetante",
       "elaboracao",
       "higiene",
@@ -1089,7 +1093,8 @@
       "transmissao"
     ],
     "2944100": [
-      "direcao"
+      "direcao",
+      "suspensao"
     ],
     "2945000": [
       "eletrico",
@@ -1340,6 +1345,7 @@
       "distribuicao"
     ],
     "3520402": [
+      "combustiveis",
       "distribuicao",
       "urbanas"
     ],
@@ -1675,6 +1681,7 @@
     ],
     "4511101": [
       "automoveis",
+      "automovel",
       "novos",
       "utilitarios"
     ],
@@ -1684,10 +1691,12 @@
     ],
     "4511103": [
       "automoveis",
+      "automovel",
       "novos",
       "utilitarios"
     ],
     "4511104": [
+      "caminhao",
       "caminhoes",
       "novos"
     ],
@@ -1720,14 +1729,18 @@
     ],
     "4530702": [
       "camaras",
-      "pneumaticos"
+      "pneu",
+      "pneumaticos",
+      "pneus"
     ],
     "4530703": [
       "novos"
     ],
     "4530705": [
       "camaras",
-      "pneumaticos"
+      "pneu",
+      "pneumaticos",
+      "pneus"
     ],
     "4530706": [
       "novos"
@@ -1746,6 +1759,7 @@
       "vivos"
     ],
     "4612500": [
+      "combustiveis",
       "quimicos"
     ],
     "4613300": [
@@ -1977,13 +1991,16 @@
       "demais"
     ],
     "4681802": [
+      "combustiveis",
       "realizado"
     ],
     "4681803": [
+      "combustiveis",
       "origem",
       "vegetal"
     ],
     "4681804": [
+      "combustiveis",
       "origem"
     ],
     "4683400": [
@@ -2043,6 +2060,9 @@
     ],
     "4729602": [
       "conveniencia"
+    ],
+    "4731800": [
+      "combustiveis"
     ],
     "4741500": [
       "pintura",
@@ -3043,6 +3063,9 @@
       "pronto",
       "socorro",
       "urgencias"
+    ],
+    "8621601": [
+      "movel"
     ],
     "8622400": [
       "pacientes",
