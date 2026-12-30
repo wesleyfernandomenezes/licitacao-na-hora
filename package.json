@@ -6,6 +6,7 @@
     "collect": "tsx src/collect.ts",
     "collect-items": "tsx src/collect-items.ts",
     "terms": "tsx src/terms.ts",
+    "ambiguity": "tsx scripts/build-unigram-ambiguity.ts",
     "filter": "tsx src/filter.ts",
     "send": "tsx src/send.ts",
     "web": "tsx src/web.ts",

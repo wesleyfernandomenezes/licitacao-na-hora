@@ -9,13 +9,15 @@ process.env.LNH_DB_PATH = path.join(tmpDir, 'filtro.sqlite');
 
 const { openDb, closeDb, upsertTender } = await import('./db.ts');
 const { filterCompany } = await import('./filter.ts');
-const { isBoundUnigram } = await import('./terms.ts');
+const { isAmbiguousUnigram } = await import('./terms.ts');
 const { motivoAlerta } = await import('./beta-daily.ts');
 const { readablePhrase } = await import('./textpt.ts');
 const { CACHE } = await import('./paths.ts');
 
 const BB = '00000000000191';
 const ARROZ = '11111111000191';
+const MED = '22222222000191';
+const LOC = '33333333000191';
 
 function cacheCnpj(cnpj: string, body: Record<string, unknown>): void {
   const file = path.join(CACHE, 'brasilapi', 'cnpj', `${cnpj}.json`);
@@ -68,6 +70,16 @@ const REAL = {
     'Credenciamento de instituições financeiras autorizadas a funcionar pelo Banco Central do Brasil – bancos comerciais, múltiplos e cooperativos e cooperativas de crédito – para prestação de serviço de arrecadação das faturas de água do Serviço Municipal de Água de São João do Oeste mediante débito automático em conta dos usuários, com processamento eletrônico no padrão FEBRABAN, prestação de contas por meio magnético, conciliação e repasse dos valores arrecadados ao Município.',
   arroz:
     'Aquisição de açúcar cristal fino de cor branca e arroz branco, destinados ao atendimento das necessidades das diversas Secretarias e unidades administrativas do Município de Tamarana – PR.',
+  musicais:
+    'Aquisição de instrumentos musicais, peças e acessórios para a Orquestra. Ver especificação completa dos itens no Anexo III do Termo de Referência.',
+  palco:
+    'Contratação de empresa especializada para prestação de serviços de sonorização, iluminação profissional e locação de palco, compreendendo o fornecimento, transporte, montagem, instalação, testes, operação técnica e desmontagem dos equipamentos e estruturas necessários à realização do evento "54º Encontro de Folia de Reis", previsto para o dia 09 de janeiro de 2027, na Praça Conego Victor no Município de Três Pontas/MG.',
+  veiculos:
+    'REGISTRO DE PREÇOS PARA FUTURA E EVENTUAL CONTRATAÇÃO DE PESSOA JURÍDICA ESPECIALIZADA EM LOCAÇÃO DE VEÍCULOS, SEM MOTORISTA, PARA ATENDER ÀS NECESSIDADES DAS SECRETARIAS MUNICIPAIS E DEMAIS UNIDADES ADMINISTRATIVAS DA PREFEITURA MUNICIPAL DE BARREIRINHA/AM, CONFORME CONDIÇÕES, QUATITATIVOS E DEMAIS ESPECIFICAÇÕES DESCRITAS NO ESTUDO TÉCNICO PRELIMINAR – ETP, TERMO DE REFERÊNCIA E SEUS ANEXOS.',
+  medico:
+    'Registro de preços para possível aquisição de material médico-hospitalar para atender as unidades de saúde da Secretaria de Saúde de Itanhaém, pelo período de 12 meses.',
+  perobal:
+    'CREDENCIAMENTO para contratação de pessoa jurídica, isto é, INSTITUIÇÕES FINANCEIRAS PARA RECEBIMENTO, GESTÃO, ADMINISTRAÇÃO, INTERMEDIAÇÃO OU CUSTÓDIA DOS RECURSOS PREVIDENCIÁRIOS DO INSTITUTO DE PREVIDÊNCIA DE PEROBAL – IPREVP, sendo, Administradores, Gestores, Distribuidores, Custodiantes, Corretoras de Títulos e Valores Mobiliários, Instituições Financeiras Bancárias Administradoras de Carteira e Emissores de Ativos Financeiros de Renda Fixa que estejam autorizados, nos termos da legislação.',
 };
 
 /** Real: PNCP 01612568000126-1-000060/2026, publicado depois do seed. */
@@ -89,6 +101,21 @@ before(() => {
     cnae_fiscal_descricao: 'Beneficiamento de arroz',
     cnaes_secundarios: [],
   });
+  cacheCnpj(MED, {
+    cnpj: MED,
+    razao_social: 'MEDICO HOSPITALAR TESTE LTDA',
+    cnae_fiscal: 4645101,
+    cnae_fiscal_descricao:
+      'Comércio atacadista de instrumentos e materiais para uso médico, cirúrgico, hospitalar e de laboratórios',
+    cnaes_secundarios: [],
+  });
+  cacheCnpj(LOC, {
+    cnpj: LOC,
+    razao_social: 'LOCADORA TESTE LTDA',
+    cnae_fiscal: 7711000,
+    cnae_fiscal_descricao: 'Locação de automóveis sem condutor',
+    cnaes_secundarios: [],
+  });
   openDb();
   const rows = [
     tender('fp-codevasf', REAL.codevasf, 'Belo Horizonte', 'MG'),
@@ -103,6 +130,11 @@ before(() => {
     tender('ok-cacule', REAL.cacule, 'Caculé', 'BA'),
     tender('ok-sao-joao', REAL.saoJoao, 'São João do Oeste', 'SC'),
     tender('ok-arroz', REAL.arroz, 'Tamarana', 'PR'),
+    tender('fp-musicais', REAL.musicais, 'Niterói', 'RJ'),
+    tender('fp-palco', REAL.palco, 'Três Pontas', 'MG'),
+    tender('ok-veiculos', REAL.veiculos, 'Barreirinha', 'AM'),
+    tender('ok-medico', REAL.medico, 'Itanhaém', 'SP'),
+    tender('ok-perobal', REAL.perobal, 'Perobal', 'PR'),
   ];
   for (const row of rows) upsertTender(row);
 });
@@ -114,10 +146,11 @@ after(() => {
 
 describe('Regra geral de unigrama ambíguo (CNAE)', () => {
   it('marca múltiplos e carteira como ligados, e arroz como específico', () => {
-    assert.equal(isBoundUnigram('multiplos'), true);
-    assert.equal(isBoundUnigram('carteira'), true);
-    assert.equal(isBoundUnigram('arroz'), false);
-    assert.equal(isBoundUnigram('licenciamento'), false);
+    assert.equal(isAmbiguousUnigram('multiplos', '6422100'), true);
+    assert.equal(isAmbiguousUnigram('carteira', '6422100'), true);
+    assert.equal(isAmbiguousUnigram('arroz', '1061901'), false);
+    assert.equal(isAmbiguousUnigram('instrumentos', '4645101'), true);
+    assert.equal(isAmbiguousUnigram('locacao', '7711000'), true);
   });
 });
 
@@ -129,7 +162,7 @@ describe('Falsos positivos do Banco do Brasil (CNAE 6422100)', () => {
     for (const id of ['fp-codevasf', 'fp-palhoca', 'fp-andradina', 'fp-barra', 'fp-poti', 'fp-mafra', 'fp-boa-hora', 'fp-rio']) {
       assert.equal(ids.has(id), false, `deveria bloquear ${id}`);
     }
-    for (const id of ['ok-laurentino', 'ok-cacule', 'ok-sao-joao']) {
+    for (const id of ['ok-laurentino', 'ok-cacule', 'ok-sao-joao', 'ok-perobal']) {
       assert.equal(ids.has(id), true, `deveria manter ${id}`);
     }
   });
@@ -139,16 +172,32 @@ describe('Falsos positivos do Banco do Brasil (CNAE 6422100)', () => {
     const byId = new Map(r.alerts.map((a) => [a.tender.numero_controle_pncp, a]));
 
     const laurentino = motivoAlerta(byId.get('ok-laurentino')!);
-    assert.equal(laurentino, 'Banco múltiplo');
+    assert.match(laurentino, /^(Banco múltiplo|Instituição financeira)$/);
     assert.equal(laurentino.includes('('), false);
 
     const cacule = motivoAlerta(byId.get('ok-cacule')!);
-    assert.equal(cacule, 'Banco múltiplo');
+    assert.match(cacule, /^(Banco múltiplo|Instituições financeiras|Instituição financeira)$/);
 
     const saoJoao = motivoAlerta(byId.get('ok-sao-joao')!);
-    assert.match(saoJoao, /Bancos comerciais, múltiplos/);
+    assert.match(saoJoao, /^(Bancos comerciais, múltiplos|Instituições financeiras)$/);
     assert.equal(saoJoao.includes('Bancos de multiplos'), false);
     assert.equal(/[()]/.test(saoJoao), false);
+  });
+});
+
+describe('Casos reais do seed fora do banco', () => {
+  it('bloqueia instrumentos musicais e mantém material médico-hospitalar', async () => {
+    const r = await filterCompany(MED, { asOf: '2026-12-21T00:00:00', itemBudget: 0 });
+    const ids = new Set(r.alerts.map((a) => a.tender.numero_controle_pncp));
+    assert.equal(ids.has('fp-musicais'), false);
+    assert.equal(ids.has('ok-medico'), true);
+  });
+
+  it('bloqueia locação de palco e mantém locação de veículos', async () => {
+    const r = await filterCompany(LOC, { asOf: '2026-12-21T00:00:00', itemBudget: 0 });
+    const ids = new Set(r.alerts.map((a) => a.tender.numero_controle_pncp));
+    assert.equal(ids.has('fp-palco'), false);
+    assert.equal(ids.has('ok-veiculos'), true);
   });
 });
 

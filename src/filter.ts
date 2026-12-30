@@ -3,7 +3,7 @@ import path from 'node:path';
 import { listOpenTenders, loadItems, openDb, saveItems, type TenderRow } from './db.ts';
 import { getJson } from './http.ts';
 import { CACHE } from './paths.ts';
-import { contentTokens, isBoundUnigram, loadTerms, normalize, prepareText, stem, stripAccents, type CnaeTerms } from './terms.ts';
+import { contentTokens, isAmbiguousUnigram, loadTerms, normalize, prepareText, stem, stripAccents, type CnaeTerms } from './terms.ts';
 import {
   cnaeLink,
   cnaeRole,
@@ -264,7 +264,7 @@ function bestReasons(
       const secondaryLoose = strongOnly && !term.includes(' ') && !pack.principal;
       // Adjetivo ou unigrama de CNAE secundária não vira motivo sozinho, mas conta como
       // outro termo do ramo para sustentar palavra ambígua ("medicina" + "médico").
-      if (!isBoundUnigram(term) || term.includes(' ')) siblingHit = true;
+      if (!isAmbiguousUnigram(term, pack.meta.id) || term.includes(' ')) siblingHit = true;
       if (secondaryLoose || adjectiveOnly) continue;
       packHits.push({
         cnae: pack.meta.id,
@@ -277,10 +277,10 @@ function bestReasons(
         _score: termScore(term, pack.principal),
       });
     }
-    // Palavra ligada/ambígua ("múltiplos", "carteira") não casa sozinha: precisa da
-    // expressão composta ou de outro termo do mesmo pacote CNAE no mesmo texto.
+    // Palavra ambígua não casa sozinha: precisa da expressão composta ou de outro
+    // termo do mesmo pacote CNAE no mesmo texto.
     for (const hit of packHits) {
-      if (isBoundUnigram(hit.term) && !siblingHit) continue;
+      if (isAmbiguousUnigram(hit.term, pack.meta.id) && !siblingHit) continue;
       found.push(hit);
     }
   }

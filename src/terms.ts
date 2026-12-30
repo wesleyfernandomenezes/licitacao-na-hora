@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { CNAE_PATH, OVERRIDES_PATH, TERMS_PATH } from './paths.ts';
+import { AMBIGUITY_PATH, CNAE_PATH, OVERRIDES_PATH, TERMS_PATH } from './paths.ts';
 
 export type CnaeEntry = {
   id: string;
@@ -110,7 +110,12 @@ export function stem(word: string): string {
       break;
     }
   }
-  if (w.length > 4 && w.endsWith('s') && !w.endsWith('ss')) w = w.slice(0, -1);
+  // hospitalares → hospitalar. Não cortar "es" em "softwares" (viraria "softwar").
+  if (w.length >= 7 && w.endsWith('lares')) {
+    w = w.slice(0, -2);
+  } else if (w.length > 4 && w.endsWith('s') && !w.endsWith('ss')) {
+    w = w.slice(0, -1);
+  }
   return w;
 }
 
@@ -225,7 +230,7 @@ export function buildTerms(): CnaeTerms[] {
         (term) => (df.get(term) ?? 0) < maxDf && isSpecific(term) && notJustHeading(term, heading),
       ),
       ...extra,
-    ]).slice(0, 40);
+    ]).slice(0, 80);
   }
   return result;
 }
@@ -240,77 +245,37 @@ export function loadTerms(): CnaeTerms[] {
   return JSON.parse(fs.readFileSync(TERMS_PATH, 'utf8')) as CnaeTerms[];
 }
 
-type UnigramIndex = {
-  edge: Set<string>;
-  desc: Set<string>;
-  afterDe: Set<string>;
-  divs: Map<string, Set<string>>;
+type AmbiguityFile = {
+  byCnae: Record<string, string[]>;
 };
 
-let unigramIndex: UnigramIndex | null = null;
+let ambiguousByCnae: Map<string, Set<string>> | null = null;
 
-function unigramKeys(word: string): string[] {
-  const n = normalize(word);
-  const s = stem(n);
-  return n === s ? [n] : [n, s];
-}
-
-function loadUnigramIndex(): UnigramIndex {
-  if (unigramIndex) return unigramIndex;
-  const cnaes = JSON.parse(fs.readFileSync(CNAE_PATH, 'utf8')) as CnaeEntry[];
-  const edge = new Set<string>();
-  const desc = new Set<string>();
-  const afterDe = new Set<string>();
-  const divs = new Map<string, Set<string>>();
-  const de = new Set(['de', 'do', 'da', 'dos', 'das']);
-  for (const c of cnaes) {
-    for (const field of [c.descricao, c.classe]) {
-      const raw = normalize(field).split(' ').filter(Boolean);
-      for (let i = 0; i < raw.length - 1; i++) {
-        if (de.has(raw[i]) && raw[i + 1].length >= 3) {
-          for (const key of unigramKeys(raw[i + 1])) afterDe.add(key);
-        }
-      }
-      const toks = contentTokens(field);
-      if (!toks.length) continue;
-      for (const key of [...unigramKeys(toks[0]), ...unigramKeys(toks[toks.length - 1])]) edge.add(key);
-      for (const tok of toks) {
-        for (const key of unigramKeys(tok)) {
-          desc.add(key);
-          let set = divs.get(key);
-          if (!set) {
-            set = new Set();
-            divs.set(key, set);
-          }
-          set.add(c.divisao_id);
-        }
-      }
-    }
-  }
-  unigramIndex = { edge, desc, afterDe, divs };
-  return unigramIndex;
+function loadAmbiguity(): Map<string, Set<string>> {
+  if (ambiguousByCnae) return ambiguousByCnae;
+  const raw = JSON.parse(fs.readFileSync(AMBIGUITY_PATH, 'utf8')) as AmbiguityFile;
+  ambiguousByCnae = new Map(
+    Object.entries(raw.byCnae ?? {}).map(([id, words]) => [id, new Set(words)]),
+  );
+  return ambiguousByCnae;
 }
 
 /**
- * Unigrama que, na denominação CNAE, nunca é núcleo (1º ou último token de conteúdo)
- * e aparece em poucas divisões. Ex.: "múltiplos" e "carteira" em "Bancos múltiplos,
- * com carteira comercial". Palavra específica de ponta ("arroz"), nome de ação
- * ("licenciamento", "hospedagem") ou espalhada em 3+ divisões ("medicamentos")
- * continua podendo casar sozinha. Termo que só existe em override também casa sozinho.
+ * Unigrama ambíguo naquele CNAE: na base versionada de editais, a palavra solta
+ * quase não aparece junto de outros termos do mesmo pacote. A lista sai de
+ * scripts/build-unigram-ambiguity.ts e fica em data/unigram-ambiguity.json.
  */
-export function isBoundUnigram(term: string): boolean {
+export function isAmbiguousUnigram(term: string, cnaeId: string): boolean {
   if (!term || term.includes(' ')) return false;
-  const idx = loadUnigramIndex();
-  const keys = unigramKeys(term);
-  if (!keys.some((k) => idx.desc.has(k))) return false;
-  if (keys.some((k) => idx.edge.has(k))) return false;
-  // Objeto de "de/do/da" na denominação ("cultivo de arroz", "criação de peixes").
-  if (keys.some((k) => idx.afterDe.has(k))) return false;
-  // Nome de ação/atividade: o miolo da denominação ainda nomeia o serviço.
-  if (keys.some((k) => /(cao|mento|agem)$/.test(k))) return false;
-  const divs = new Set<string>();
-  for (const k of keys) for (const d of idx.divs.get(k) ?? []) divs.add(d);
-  return divs.size > 0 && divs.size < 3;
+  const set = loadAmbiguity().get(cnaeId);
+  if (!set) return false;
+  const n = contentTokens(term).join(' ') || normalize(term);
+  return set.has(n) || set.has(stem(n));
+}
+
+/** Compatível com o nome antigo usado nos testes; a regra agora é por CNAE. */
+export function isBoundUnigram(term: string, cnaeId = ''): boolean {
+  return cnaeId ? isAmbiguousUnigram(term, cnaeId) : false;
 }
 
 if (import.meta.filename === process.argv[1]) {
@@ -322,14 +287,14 @@ if (import.meta.filename === process.argv[1]) {
 }
 
 /**
- * Texto de licitação antes de casar termos: "pré-hospitalar"/"médico-hospitalar" viram uma palavra só,
- * e trechos negados ("não perigosos", "exceto …", "não incluso") somem.
+ * Texto de licitação antes de casar termos. O hífen separa palavras
+ * ("médico-hospitalar" → "medico hospitalar"); trechos negados somem.
  */
 export function prepareText(text: string): string {
   let t = stripAccents(text);
   // Cabeçalho do provedor do edital não é o objeto (senão "portais" casa com "Portal de Compras Públicas").
   t = t.replace(/\[?portal de compras publicas\]?/gi, ' ');
   t = t.replace(/\[?licitanet\]?/gi, ' ');
-  return dropNegated(t.replace(/([A-Za-z])-([A-Za-z])/g, '$1$2').replace(/\bnaoespecificad/gi, 'nao especificad'));
+  return dropNegated(t.replace(/([A-Za-z])-([A-Za-z])/g, '$1 $2').replace(/\bnaoespecificad/gi, 'nao especificad'));
 }
 
