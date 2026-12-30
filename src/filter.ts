@@ -223,6 +223,33 @@ function matchTerm(text: string, term: string): string | null {
 
 const ADJ_PRINCIPAL_ONLY = process.env.ADJ_RULE !== 'off';
 
+/**
+ * Palavras soltas que, sozinhas, quase só geram falso positivo.
+ * Não alertam quando são o único termo do CNAE que casou no texto.
+ * Expressão composta ou outro termo do mesmo CNAE no mesmo texto mantém o alerta.
+ * Plural/singular entram pelo radical (múltiplo/múltiplos, carteira/carteiras).
+ */
+const PALAVRAS_AMBIGUAS = [
+  'multiplos',
+  'carteira',
+  'privada',
+  'domicilios',
+  'condutor',
+  'beneficiados',
+  'gerencial',
+];
+const AMBIGUAS_STEM = new Set(PALAVRAS_AMBIGUAS.map((w) => stem(w)));
+
+export function palavraAmbigua(term: string): boolean {
+  if (!term || term.includes(' ')) return false;
+  const tok = contentTokens(term)[0] ?? normalize(term);
+  return AMBIGUAS_STEM.has(stem(tok));
+}
+
+export function cnaeTemPalavraDaLista(terms: string[]): boolean {
+  return terms.some((term) => term.split(' ').some((w) => palavraAmbigua(w)));
+}
+
 function isCeremonyObject(text: string): boolean {
   const t = normalize(text);
   if (/\b(cerimonia|solenidade|homenagem)\b/.test(t)) return true;
@@ -250,6 +277,8 @@ function bestReasons(
   const source = core.split(' ').filter(Boolean).length >= 3 ? core : text;
   const sewer = isSewerCleaning(text);
   for (const pack of packs) {
+    const packHits: (Reason & { _score: number })[] = [];
+    let outroTermo = false;
     for (const term of pack.terms) {
       // Objeto de papel desconhecido: palavra solta só vale da CNAE principal (efetiva); de secundária, só termo de 2+ palavras.
       if (strongOnly && !term.includes(' ') && !pack.principal) continue;
@@ -262,7 +291,8 @@ function bestReasons(
         snippet = inFull;
       }
       if (sewer) continue;
-      found.push({
+      if (!palavraAmbigua(term)) outroTermo = true;
+      packHits.push({
         cnae: pack.meta.id,
         cnaeFmt: pack.meta.fmt,
         cnaeDescricao: pack.meta.descricao,
@@ -273,6 +303,12 @@ function bestReasons(
         _score: termScore(term, pack.principal),
       });
     }
+    // Palavra da lista só cai se foi o único termo do CNAE que casou.
+    if (!outroTermo && packHits.length && packHits.every((h) => palavraAmbigua(h.term))) {
+      const stems = new Set(packHits.map((h) => stem(contentTokens(h.term)[0] ?? h.term)));
+      if (stems.size <= 1) continue;
+    }
+    found.push(...packHits);
   }
   found.sort((a, b) => b._score - a._score);
   const uniq: (Reason & { _score: number })[] = [];

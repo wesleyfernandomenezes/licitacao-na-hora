@@ -28,7 +28,7 @@ function escapeHtml(s: string): string {
 export function motivoAlerta(a: Alert): string {
   const r = a.reasons[0];
   if (!r) return 'Compatível com o CNAE da empresa';
-  return readablePhrase(r.term, a.tender.objeto ?? r.snippet).replace(/[\s,;:.)(\-–]+$/, '');
+  return readablePhrase(r.term, a.tender.objeto ?? r.snippet);
 }
 
 /** Ordena para garantir a melhor licitação primeiro (maior score, depois maior valor estimado, depois prazo mais próximo). */
