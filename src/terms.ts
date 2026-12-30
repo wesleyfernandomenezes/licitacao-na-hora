@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { CNAE_PATH, OVERRIDES_PATH, TERMS_PATH } from './paths.ts';
+import { AMBIGUITY_PATH, CNAE_PATH, OVERRIDES_PATH, TERMS_PATH } from './paths.ts';
 
 export type CnaeEntry = {
   id: string;
@@ -78,6 +78,15 @@ function normalizeRaw(s: string): string {
   return t.replace(/\s+/g, ' ').trim();
 }
 
+/** Família curta: esporte/esportivo, turismo/turístico, pesca/pescador. */
+export function familyKey(word: string): string {
+  const s = stem(normalize(word));
+  if (s.startsWith('esport')) return 'esport';
+  if (s.startsWith('turis')) return 'turis';
+  if (s === 'pesca' || s.startsWith('pescador')) return 'pesca';
+  return s;
+}
+
 export function stem(word: string): string {
   let w = word;
   // materiais, instrumentais, hospitais: só tirar o -s deixava "materiai".
@@ -86,6 +95,8 @@ export function stem(word: string): string {
   }
   const rules: [RegExp, string][] = [
     [/coes$/, 'cao'],
+    [/oes$/, 'ao'],
+    [/veis$/, 'vel'],
     [/aes$/, 'ao'],
     [/mente$/, ''],
     [/idades$/, 'idad'],
@@ -110,7 +121,12 @@ export function stem(word: string): string {
       break;
     }
   }
-  if (w.length > 4 && w.endsWith('s') && !w.endsWith('ss')) w = w.slice(0, -1);
+  // hospitalares → hospitalar. Não cortar "es" em "softwares" (viraria "softwar").
+  if (w.length >= 7 && w.endsWith('lares')) {
+    w = w.slice(0, -2);
+  } else if (w.length > 4 && w.endsWith('s') && !w.endsWith('ss')) {
+    w = w.slice(0, -1);
+  }
   return w;
 }
 
@@ -118,15 +134,22 @@ export function contentTokens(text: string): string[] {
   return normalize(text).split(' ').filter((w) => w.length >= 3 && !STOP.has(w));
 }
 
+/** Frases guardam palavra curta do nome oficial ("câmaras de ar" → "camaras ar"). */
+export function phraseTokens(text: string): string[] {
+  return normalize(text).split(' ').filter((w) => w.length >= 2 && !STOP.has(w));
+}
+
 function phrasesFrom(description: string): string[] {
-  const toks = contentTokens(description);
+  const toks = phraseTokens(description);
   const out: string[] = [];
   for (let n = 3; n >= 2; n--) {
     for (let i = 0; i + n <= toks.length; i++) {
-      out.push(toks.slice(i, i + n).join(' '));
+      const gram = toks.slice(i, i + n);
+      if (!gram.some((w) => w.length >= 3)) continue;
+      out.push(gram.join(' '));
     }
   }
-  for (const w of toks) {
+  for (const w of contentTokens(description)) {
     if (w.length >= 5 && !GENERIC_UNI.has(w) && !GENERIC_UNI.has(stem(w))) {
       out.push(w);
     }
@@ -175,7 +198,7 @@ export function buildTerms(): CnaeTerms[] {
     }
     const extra: string[] = [];
     for (const key of [c.id, c.classe_id, c.divisao_id]) {
-      if (key && byPrefix[key]) extra.push(...byPrefix[key].map((t) => contentTokens(t).join(' ')).filter(Boolean));
+      if (key && byPrefix[key]) extra.push(...byPrefix[key].map((t) => phraseTokens(t).join(' ')).filter(Boolean));
     }
     result.push({
       id: c.id,
@@ -225,7 +248,7 @@ export function buildTerms(): CnaeTerms[] {
         (term) => (df.get(term) ?? 0) < maxDf && isSpecific(term) && notJustHeading(term, heading),
       ),
       ...extra,
-    ]).slice(0, 40);
+    ]).slice(0, 80);
   }
   return result;
 }
@@ -240,6 +263,39 @@ export function loadTerms(): CnaeTerms[] {
   return JSON.parse(fs.readFileSync(TERMS_PATH, 'utf8')) as CnaeTerms[];
 }
 
+type AmbiguityFile = {
+  byCnae: Record<string, string[]>;
+};
+
+let ambiguousByCnae: Map<string, Set<string>> | null = null;
+
+function loadAmbiguity(): Map<string, Set<string>> {
+  if (ambiguousByCnae) return ambiguousByCnae;
+  const raw = JSON.parse(fs.readFileSync(AMBIGUITY_PATH, 'utf8')) as AmbiguityFile;
+  ambiguousByCnae = new Map(
+    Object.entries(raw.byCnae ?? {}).map(([id, words]) => [id, new Set(words)]),
+  );
+  return ambiguousByCnae;
+}
+
+/**
+ * Unigrama ambíguo naquele CNAE: na base versionada de editais, a palavra solta
+ * quase não aparece junto de outros termos do mesmo pacote. A lista sai de
+ * scripts/build-unigram-ambiguity.ts e fica em data/unigram-ambiguity.json.
+ */
+export function isAmbiguousUnigram(term: string, cnaeId: string): boolean {
+  if (!term || term.includes(' ')) return false;
+  const set = loadAmbiguity().get(cnaeId);
+  if (!set) return false;
+  const n = contentTokens(term).join(' ') || normalize(term);
+  return set.has(n) || set.has(stem(n));
+}
+
+/** Compatível com o nome antigo usado nos testes; a regra agora é por CNAE. */
+export function isBoundUnigram(term: string, cnaeId = ''): boolean {
+  return cnaeId ? isAmbiguousUnigram(term, cnaeId) : false;
+}
+
 if (import.meta.filename === process.argv[1]) {
   const terms = saveTerms();
   const withTerms = terms.filter((t) => t.terms.length > 0).length;
@@ -249,14 +305,14 @@ if (import.meta.filename === process.argv[1]) {
 }
 
 /**
- * Texto de licitação antes de casar termos: "pré-hospitalar"/"médico-hospitalar" viram uma palavra só,
- * e trechos negados ("não perigosos", "exceto …", "não incluso") somem.
+ * Texto de licitação antes de casar termos. O hífen separa palavras
+ * ("médico-hospitalar" → "medico hospitalar"); trechos negados somem.
  */
 export function prepareText(text: string): string {
   let t = stripAccents(text);
   // Cabeçalho do provedor do edital não é o objeto (senão "portais" casa com "Portal de Compras Públicas").
   t = t.replace(/\[?portal de compras publicas\]?/gi, ' ');
   t = t.replace(/\[?licitanet\]?/gi, ' ');
-  return dropNegated(t.replace(/([A-Za-z])-([A-Za-z])/g, '$1$2').replace(/\bnaoespecificad/gi, 'nao especificad'));
+  return dropNegated(t.replace(/([A-Za-z])-([A-Za-z])/g, '$1 $2').replace(/\bnaoespecificad/gi, 'nao especificad'));
 }
 

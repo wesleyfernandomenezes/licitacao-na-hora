@@ -1,0 +1,3559 @@
+{
+  "generatedFrom": "data/seed.sqlite.gz",
+  "asOf": "2026-12-21",
+  "minDocs": 4,
+  "maxCompanionRate": 0.4,
+  "rareKeepMaxDocs": 8,
+  "maxCompanionDf": 400,
+  "buyNearKeep": 0.7,
+  "tenderCount": 18191,
+  "cnaeCount": 873,
+  "byCnae": {
+    "1011201": [
+      "alimento",
+      "bovinos",
+      "carne",
+      "frigorifico"
+    ],
+    "1011202": [
+      "alimento",
+      "carne",
+      "frigorifico"
+    ],
+    "1011203": [
+      "alimento",
+      "carne",
+      "frigorifico"
+    ],
+    "1011204": [
+      "alimento",
+      "carne",
+      "frigorifico"
+    ],
+    "1011205": [
+      "alimento",
+      "carne",
+      "contrato"
+    ],
+    "1012101": [
+      "alimento",
+      "carne"
+    ],
+    "1012102": [
+      "alimento",
+      "carne",
+      "pequenos"
+    ],
+    "1012103": [
+      "alimento",
+      "carne",
+      "frigorifico"
+    ],
+    "1012104": [
+      "alimento",
+      "carne",
+      "contrato"
+    ],
+    "1013901": [
+      "alimento",
+      "carne"
+    ],
+    "1013902": [
+      "alimento",
+      "carne",
+      "preparacao"
+    ],
+    "1020101": [
+      "alimento",
+      "carne",
+      "peixes",
+      "preservacao"
+    ],
+    "1020102": [
+      "alimento",
+      "carne",
+      "peixes"
+    ],
+    "1031700": [
+      "alimento",
+      "carne",
+      "frutas"
+    ],
+    "1032501": [
+      "alimento",
+      "carne"
+    ],
+    "1032599": [
+      "alimento",
+      "carne",
+      "vegetais"
+    ],
+    "1033301": [
+      "alimento",
+      "carne",
+      "frutas",
+      "sucos"
+    ],
+    "1033302": [
+      "alimento",
+      "carne",
+      "frutas",
+      "sucos"
+    ],
+    "1041400": [
+      "alimento",
+      "carne",
+      "oleos",
+      "vegetais"
+    ],
+    "1042200": [
+      "alimento",
+      "carne",
+      "oleos",
+      "vegetais"
+    ],
+    "1043100": [
+      "alimento",
+      "carne",
+      "gorduras",
+      "oleos",
+      "vegetais"
+    ],
+    "1051100": [
+      "alimento",
+      "carne",
+      "leite",
+      "preparacao"
+    ],
+    "1052000": [
+      "alimento",
+      "carne",
+      "laticinios"
+    ],
+    "1053800": [
+      "alimento",
+      "carne"
+    ],
+    "1061901": [
+      "alimento",
+      "carne"
+    ],
+    "1061902": [
+      "alimento",
+      "carne"
+    ],
+    "1062700": [
+      "alimento",
+      "carne"
+    ],
+    "1063500": [
+      "alimento",
+      "carne",
+      "farinha"
+    ],
+    "1064300": [
+      "alimento",
+      "carne",
+      "farinha"
+    ],
+    "1065101": [
+      "alimento",
+      "carne",
+      "vegetais"
+    ],
+    "1065102": [
+      "alimento",
+      "carne"
+    ],
+    "1065103": [
+      "alimento",
+      "carne"
+    ],
+    "1066000": [
+      "alimento",
+      "carne"
+    ],
+    "1069400": [
+      "alimento",
+      "carne",
+      "origem",
+      "vegetal"
+    ],
+    "1071600": [
+      "acucar",
+      "alimento",
+      "carne"
+    ],
+    "1072401": [
+      "acucar",
+      "alimento",
+      "carne"
+    ],
+    "1072402": [
+      "acucar",
+      "alimento",
+      "carne"
+    ],
+    "1081301": [
+      "alimento",
+      "carne"
+    ],
+    "1081302": [
+      "alimento",
+      "carne"
+    ],
+    "1082100": [
+      "alimento",
+      "carne"
+    ],
+    "1091101": [
+      "alimento",
+      "carne",
+      "panificacao"
+    ],
+    "1091102": [
+      "alimento",
+      "carne",
+      "propria"
+    ],
+    "1092900": [
+      "alimento",
+      "carne"
+    ],
+    "1093701": [
+      "alimento",
+      "carne"
+    ],
+    "1093702": [
+      "alimento",
+      "carne",
+      "frutas"
+    ],
+    "1094500": [
+      "alimento",
+      "carne",
+      "massas"
+    ],
+    "1095300": [
+      "alimento",
+      "carne"
+    ],
+    "1096100": [
+      "alimento",
+      "carne",
+      "pratos",
+      "prontos"
+    ],
+    "1099601": [
+      "alimento",
+      "carne"
+    ],
+    "1099602": [
+      "alimento",
+      "carne"
+    ],
+    "1099603": [
+      "alimento",
+      "carne"
+    ],
+    "1099604": [
+      "alimento",
+      "carne",
+      "comum"
+    ],
+    "1099605": [
+      "alimento",
+      "carne",
+      "infusao"
+    ],
+    "1099606": [
+      "alimento",
+      "artificiais",
+      "carne",
+      "naturais"
+    ],
+    "1099607": [
+      "alimentares",
+      "alimento",
+      "carne",
+      "complementos"
+    ],
+    "1099699": [
+      "alimento",
+      "carne"
+    ],
+    "1111901": [
+      "acucar",
+      "bebida",
+      "refrigerante",
+      "suco"
+    ],
+    "1111902": [
+      "bebida",
+      "refrigerante",
+      "suco"
+    ],
+    "1112700": [
+      "bebida",
+      "refrigerante",
+      "suco",
+      "vinho"
+    ],
+    "1113501": [
+      "bebida",
+      "refrigerante",
+      "suco"
+    ],
+    "1113502": [
+      "bebida",
+      "refrigerante",
+      "suco"
+    ],
+    "1121600": [
+      "aguas",
+      "bebida",
+      "refrigerante",
+      "suco"
+    ],
+    "1122401": [
+      "bebida",
+      "refrigerante",
+      "refrigerantes",
+      "suco"
+    ],
+    "1122402": [
+      "bebida",
+      "consumo",
+      "prontos",
+      "refrigerante",
+      "suco"
+    ],
+    "1122403": [
+      "bebida",
+      "refrigerante"
+    ],
+    "1122404": [
+      "bebida",
+      "refrigerante",
+      "suco"
+    ],
+    "1122499": [
+      "bebida",
+      "refrigerante",
+      "suco"
+    ],
+    "1220403": [
+      "filtros"
+    ],
+    "1311100": [
+      "algodao",
+      "fibras",
+      "preparacao"
+    ],
+    "1312000": [
+      "fibras",
+      "naturais",
+      "preparacao"
+    ],
+    "1313800": [
+      "artificiais",
+      "fibras",
+      "sinteticas"
+    ],
+    "1314600": [
+      "linhas"
+    ],
+    "1321900": [
+      "algodao"
+    ],
+    "1322700": [
+      "fibras",
+      "naturais"
+    ],
+    "1323500": [
+      "artificiais",
+      "fibras",
+      "sinteticas"
+    ],
+    "1330800": [
+      "malha",
+      "tecidos"
+    ],
+    "1340501": [
+      "tecidos"
+    ],
+    "1340502": [
+      "tecidos"
+    ],
+    "1340599": [
+      "acabamento",
+      "tecidos"
+    ],
+    "1354500": [
+      "tecidos"
+    ],
+    "1411801": [
+      "roupas"
+    ],
+    "1411802": [
+      "roupas"
+    ],
+    "1412602": [
+      "medida"
+    ],
+    "1413401": [
+      "profissionais",
+      "roupas"
+    ],
+    "1413402": [
+      "medida",
+      "profissionais",
+      "roupas"
+    ],
+    "1413403": [
+      "profissionais",
+      "roupas"
+    ],
+    "1421500": [
+      "meias"
+    ],
+    "1422300": [
+      "produzidos"
+    ],
+    "1521100": [
+      "bolsas"
+    ],
+    "1531902": [
+      "acabamento",
+      "contrato"
+    ],
+    "1532700": [
+      "tenis"
+    ],
+    "1533500": [
+      "sintetico"
+    ],
+    "1610205": [
+      "contrato",
+      "realizado"
+    ],
+    "1621800": [
+      "chapas"
+    ],
+    "1622601": [
+      "casas"
+    ],
+    "1623400": [
+      "embalagens"
+    ],
+    "1710900": [
+      "pastas"
+    ],
+    "1722200": [
+      "cartao"
+    ],
+    "1731100": [
+      "embalagens"
+    ],
+    "1732000": [
+      "cartao",
+      "embalagens"
+    ],
+    "1733800": [
+      "chapas",
+      "embalagens"
+    ],
+    "1741901": [
+      "continuos"
+    ],
+    "1741902": [
+      "cartao",
+      "escritorio"
+    ],
+    "1742701": [
+      "descartaveis"
+    ],
+    "1742799": [
+      "sanitario"
+    ],
+    "1749400": [
+      "cartao",
+      "pastas"
+    ],
+    "1811302": [
+      "periodicas"
+    ],
+    "1822999": [
+      "acabamentos",
+      "graficos"
+    ],
+    "1830002": [
+      "video"
+    ],
+    "1830003": [
+      "software"
+    ],
+    "1922501": [
+      "combustiveis"
+    ],
+    "1922502": [
+      "oleos"
+    ],
+    "1931400": [
+      "alcool"
+    ],
+    "2011800": [
+      "desinfetante",
+      "higiene",
+      "saneante"
+    ],
+    "2012600": [
+      "desinfetante",
+      "fertilizantes",
+      "higiene",
+      "saneante"
+    ],
+    "2013401": [
+      "desinfetante",
+      "fertilizantes",
+      "higiene",
+      "saneante"
+    ],
+    "2013402": [
+      "desinfetante",
+      "fertilizantes",
+      "higiene",
+      "saneante"
+    ],
+    "2014200": [
+      "desinfetante",
+      "higiene",
+      "saneante"
+    ],
+    "2019301": [
+      "combustiveis",
+      "desinfetante",
+      "elaboracao",
+      "higiene",
+      "saneante"
+    ],
+    "2019399": [
+      "desinfetante",
+      "higiene",
+      "saneante"
+    ],
+    "2021500": [
+      "basicos",
+      "desinfetante",
+      "higiene",
+      "saneante"
+    ],
+    "2022300": [
+      "desinfetante",
+      "fibras",
+      "higiene",
+      "saneante"
+    ],
+    "2029100": [
+      "desinfetante",
+      "higiene",
+      "organicos",
+      "saneante"
+    ],
+    "2031200": [
+      "desinfetante",
+      "higiene",
+      "saneante"
+    ],
+    "2032100": [
+      "desinfetante",
+      "higiene",
+      "saneante"
+    ],
+    "2033900": [
+      "desinfetante",
+      "higiene",
+      "saneante"
+    ],
+    "2040100": [
+      "artificiais",
+      "desinfetante",
+      "fibras",
+      "higiene",
+      "saneante",
+      "sinteticas"
+    ],
+    "2051700": [
+      "desinfetante",
+      "higiene",
+      "saneante"
+    ],
+    "2052500": [
+      "desinfetante",
+      "domissanitarios",
+      "higiene"
+    ],
+    "2061400": [
+      "desinfetante",
+      "higiene",
+      "saneante",
+      "sinteticos"
+    ],
+    "2062200": [
+      "desinfetante",
+      "higiene",
+      "limpeza",
+      "saneante"
+    ],
+    "2063100": [
+      "cosmeticos",
+      "desinfetante",
+      "higiene",
+      "saneante"
+    ],
+    "2071100": [
+      "desinfetante",
+      "higiene",
+      "saneante",
+      "tintas"
+    ],
+    "2072000": [
+      "desinfetante",
+      "higiene",
+      "saneante",
+      "tintas"
+    ],
+    "2073800": [
+      "afins",
+      "desinfetante",
+      "higiene",
+      "saneante"
+    ],
+    "2091600": [
+      "adesivos",
+      "desinfetante",
+      "higiene",
+      "saneante"
+    ],
+    "2092401": [
+      "desinfetante",
+      "higiene",
+      "saneante"
+    ],
+    "2092402": [
+      "desinfetante",
+      "higiene",
+      "pirotecnicos",
+      "saneante"
+    ],
+    "2092403": [
+      "desinfetante",
+      "higiene",
+      "saneante"
+    ],
+    "2093200": [
+      "aditivos",
+      "desinfetante",
+      "higiene",
+      "saneante"
+    ],
+    "2094100": [
+      "desinfetante",
+      "higiene",
+      "saneante"
+    ],
+    "2099101": [
+      "chapas",
+      "desinfetante",
+      "fotografia",
+      "higiene",
+      "saneante"
+    ],
+    "2099199": [
+      "desinfetante",
+      "higiene",
+      "saneante"
+    ],
+    "2121101": [
+      "humano"
+    ],
+    "2121102": [
+      "humano"
+    ],
+    "2121103": [
+      "humano"
+    ],
+    "2122000": [
+      "veterinario"
+    ],
+    "2123800": [
+      "preparacoes"
+    ],
+    "2211100": [
+      "camaras",
+      "pneumaticos"
+    ],
+    "2212900": [
+      "pneumaticos"
+    ],
+    "2221800": [
+      "planos",
+      "tubulares"
+    ],
+    "2222600": [
+      "embalagens"
+    ],
+    "2223400": [
+      "tubos"
+    ],
+    "2311700": [
+      "plano",
+      "vidro"
+    ],
+    "2312500": [
+      "embalagens",
+      "vidro"
+    ],
+    "2319200": [
+      "vidro"
+    ],
+    "2320600": [
+      "cimento"
+    ],
+    "2330301": [
+      "concreto",
+      "estruturas",
+      "serie"
+    ],
+    "2330302": [
+      "cimento"
+    ],
+    "2330304": [
+      "casas",
+      "concreto"
+    ],
+    "2330305": [
+      "concreto",
+      "massa",
+      "preparacao"
+    ],
+    "2330399": [
+      "cimento",
+      "concreto"
+    ],
+    "2341900": [
+      "ceramicos"
+    ],
+    "2342701": [
+      "pisos"
+    ],
+    "2342702": [
+      "barro"
+    ],
+    "2349401": [
+      "ceramica",
+      "sanitario"
+    ],
+    "2349499": [
+      "ceramicos"
+    ],
+    "2391501": [
+      "pedras"
+    ],
+    "2391502": [
+      "aparelhamento",
+      "pedras"
+    ],
+    "2391503": [
+      "aparelhamento",
+      "execucao",
+      "granito",
+      "pedras",
+      "placas",
+      "trabalhos"
+    ],
+    "2399101": [
+      "ceramica",
+      "decoracao",
+      "gravacao",
+      "trabalhos",
+      "vidro"
+    ],
+    "2411300": [
+      "ferro"
+    ],
+    "2422901": [
+      "planos"
+    ],
+    "2422902": [
+      "planos"
+    ],
+    "2423701": [
+      "costura",
+      "tubos"
+    ],
+    "2423702": [
+      "longos"
+    ],
+    "2431800": [
+      "costura",
+      "tubos"
+    ],
+    "2439300": [
+      "ferro",
+      "tubos"
+    ],
+    "2441501": [
+      "aluminio",
+      "formas",
+      "ligas",
+      "primarias"
+    ],
+    "2441502": [
+      "aluminio"
+    ],
+    "2442300": [
+      "metais"
+    ],
+    "2449101": [
+      "formas",
+      "primarias"
+    ],
+    "2449199": [
+      "ligas",
+      "metais"
+    ],
+    "2451200": [
+      "ferro"
+    ],
+    "2452100": [
+      "ligas",
+      "metais"
+    ],
+    "2511000": [
+      "estruturas"
+    ],
+    "2512800": [
+      "esquadrias"
+    ],
+    "2513600": [
+      "pesada"
+    ],
+    "2521700": [
+      "central",
+      "metalicos",
+      "reservatorios",
+      "tanques"
+    ],
+    "2522500": [
+      "geradoras",
+      "vapor"
+    ],
+    "2531402": [
+      "ligas",
+      "metais"
+    ],
+    "2539001": [
+      "solda",
+      "usinagem"
+    ],
+    "2539002": [
+      "revestimento"
+    ],
+    "2542000": [
+      "serralheria"
+    ],
+    "2543800": [
+      "ferramentas"
+    ],
+    "2550101": [
+      "pesado"
+    ],
+    "2550102": [
+      "armas"
+    ],
+    "2591800": [
+      "embalagens",
+      "metalicas"
+    ],
+    "2592601": [
+      "padronizados"
+    ],
+    "2599301": [
+      "confeccao",
+      "metalicas"
+    ],
+    "2599302": [
+      "corte",
+      "metais"
+    ],
+    "2610800": [
+      "componentes"
+    ],
+    "2622100": [
+      "perifericos"
+    ],
+    "2631100": [
+      "comunicacao"
+    ],
+    "2632900": [
+      "comunicacao"
+    ],
+    "2640000": [
+      "gravacao",
+      "recepcao",
+      "video"
+    ],
+    "2651500": [
+      "controle",
+      "medida",
+      "teste"
+    ],
+    "2670101": [
+      "instrumentos"
+    ],
+    "2670102": [
+      "fotograficos"
+    ],
+    "2680900": [
+      "magneticas",
+      "midias"
+    ],
+    "2710401": [
+      "continua",
+      "corrente",
+      "geradores"
+    ],
+    "2710402": [
+      "transformadores"
+    ],
+    "2710403": [
+      "motores"
+    ],
+    "2721000": [
+      "baterias"
+    ],
+    "2722801": [
+      "baterias"
+    ],
+    "2722802": [
+      "baterias"
+    ],
+    "2731700": [
+      "controle",
+      "distribuicao"
+    ],
+    "2732500": [
+      "circuito",
+      "consumo"
+    ],
+    "2733300": [
+      "cabos",
+      "condutores",
+      "isolados"
+    ],
+    "2740601": [
+      "lampadas"
+    ],
+    "2740602": [
+      "iluminacao"
+    ],
+    "2751100": [
+      "refrigeradores"
+    ],
+    "2790201": [
+      "eletrodos"
+    ],
+    "2790202": [
+      "alarme",
+      "sinalizacao"
+    ],
+    "2811900": [
+      "motores"
+    ],
+    "2812700": [
+      "hidraulicos",
+      "pneumaticos"
+    ],
+    "2813500": [
+      "dispositivos",
+      "registros",
+      "valvulas"
+    ],
+    "2815102": [
+      "transmissao"
+    ],
+    "2821601": [
+      "termicas"
+    ],
+    "2822401": [
+      "pessoas"
+    ],
+    "2822402": [
+      "cargas"
+    ],
+    "2823200": [
+      "refrigeracao",
+      "ventilacao"
+    ],
+    "2825900": [
+      "ambiental",
+      "basico",
+      "saneamento"
+    ],
+    "2829101": [
+      "escritorio"
+    ],
+    "2831300": [
+      "tratores"
+    ],
+    "2832100": [
+      "agricola",
+      "irrigacao"
+    ],
+    "2833000": [
+      "agricultura"
+    ],
+    "2840200": [
+      "ferramenta"
+    ],
+    "2851800": [
+      "prospeccao"
+    ],
+    "2852600": [
+      "mineral"
+    ],
+    "2853400": [
+      "tratores"
+    ],
+    "2854200": [
+      "pavimentacao",
+      "terraplenagem"
+    ],
+    "2861500": [
+      "industria"
+    ],
+    "2862300": [
+      "industrias"
+    ],
+    "2863100": [
+      "industria"
+    ],
+    "2864000": [
+      "industrias"
+    ],
+    "2865800": [
+      "industrias"
+    ],
+    "2866600": [
+      "industria",
+      "plastico"
+    ],
+    "2869100": [
+      "especifico"
+    ],
+    "2910701": [
+      "automoveis",
+      "utilitarios"
+    ],
+    "2910702": [
+      "automoveis",
+      "chassis",
+      "motor",
+      "utilitarios"
+    ],
+    "2910703": [
+      "automoveis",
+      "motores",
+      "utilitarios"
+    ],
+    "2920401": [
+      "caminhoes",
+      "onibus"
+    ],
+    "2920402": [
+      "caminhoes",
+      "motores",
+      "onibus"
+    ],
+    "2930101": [
+      "cabines",
+      "caminhoes"
+    ],
+    "2930102": [
+      "onibus"
+    ],
+    "2930103": [
+      "cabines"
+    ],
+    "2941700": [
+      "motor"
+    ],
+    "2942500": [
+      "transmissao"
+    ],
+    "2944100": [
+      "direcao",
+      "suspensao"
+    ],
+    "2945000": [
+      "eletrico",
+      "eletronico"
+    ],
+    "2950600": [
+      "motores",
+      "recuperacao"
+    ],
+    "3011301": [
+      "embarcacoes",
+      "grande",
+      "porte"
+    ],
+    "3011302": [
+      "embarcacoes"
+    ],
+    "3012100": [
+      "embarcacoes",
+      "esporte"
+    ],
+    "3041500": [
+      "aeronaves"
+    ],
+    "3042300": [
+      "aeronaves",
+      "componentes",
+      "motores"
+    ],
+    "3050400": [
+      "combate",
+      "militares"
+    ],
+    "3104700": [
+      "colchoes"
+    ],
+    "3220500": [
+      "instrumentos"
+    ],
+    "3230200": [
+      "esporte",
+      "pesca"
+    ],
+    "3240001": [
+      "eletronicos",
+      "jogos"
+    ],
+    "3240002": [
+      "locacao",
+      "mesas"
+    ],
+    "3240003": [
+      "associada",
+      "locacao",
+      "mesas"
+    ],
+    "3240099": [
+      "brinquedos",
+      "jogos"
+    ],
+    "3250701": [
+      "cirurgico",
+      "instrumentos",
+      "laboratorio",
+      "medico",
+      "odontologia",
+      "odontologico",
+      "seringa",
+      "utensilios"
+    ],
+    "3250702": [
+      "cirurgico",
+      "laboratorio",
+      "medico",
+      "mobiliario",
+      "odontologico",
+      "seringa"
+    ],
+    "3250703": [
+      "correcao",
+      "fisicos",
+      "odontologia",
+      "ortopedicos",
+      "seringa",
+      "utensilios"
+    ],
+    "3250704": [
+      "correcao",
+      "fisicos",
+      "odontologia",
+      "ortopedicos",
+      "seringa",
+      "utensilios"
+    ],
+    "3250705": [
+      "medicina",
+      "odontologia",
+      "seringa"
+    ],
+    "3250706": [
+      "odontologia",
+      "seringa"
+    ],
+    "3250707": [
+      "odontologia",
+      "opticos",
+      "seringa"
+    ],
+    "3250709": [
+      "laboratorio",
+      "odontologia",
+      "optico",
+      "seringa"
+    ],
+    "3292201": [
+      "protecao",
+      "roupas"
+    ],
+    "3292202": [
+      "profissional"
+    ],
+    "3299001": [
+      "chuvas",
+      "guarda"
+    ],
+    "3299002": [
+      "canetas",
+      "escritorio"
+    ],
+    "3299003": [
+      "placas"
+    ],
+    "3299004": [
+      "letreiros",
+      "paineis"
+    ],
+    "3299005": [
+      "costura"
+    ],
+    "3311200": [
+      "metalicos",
+      "reservatorios",
+      "tanques"
+    ],
+    "3312102": [
+      "controle",
+      "instrumentos",
+      "medida",
+      "teste"
+    ],
+    "3312104": [
+      "instrumentos",
+      "opticos"
+    ],
+    "3313901": [
+      "geradores",
+      "motores",
+      "transformadores"
+    ],
+    "3313902": [
+      "baterias"
+    ],
+    "3314702": [
+      "hidraulicos"
+    ],
+    "3314703": [
+      "valvulas"
+    ],
+    "3314705": [
+      "transmissao"
+    ],
+    "3314706": [
+      "termicas"
+    ],
+    "3314707": [
+      "refrigeracao"
+    ],
+    "3314708": [
+      "cargas"
+    ],
+    "3314709": [
+      "escritorio"
+    ],
+    "3314711": [
+      "agricultura"
+    ],
+    "3314713": [
+      "ferramenta"
+    ],
+    "3314714": [
+      "prospeccao"
+    ],
+    "3314715": [
+      "mineral"
+    ],
+    "3314717": [
+      "pavimentacao",
+      "terraplenagem"
+    ],
+    "3314718": [
+      "industria"
+    ],
+    "3314719": [
+      "industrias"
+    ],
+    "3314720": [
+      "industria"
+    ],
+    "3314721": [
+      "industria"
+    ],
+    "3314722": [
+      "industria",
+      "plastico"
+    ],
+    "3316301": [
+      "aeronaves"
+    ],
+    "3316302": [
+      "aeronaves",
+      "pista"
+    ],
+    "3317101": [
+      "embarcacoes",
+      "estruturas"
+    ],
+    "3317102": [
+      "embarcacoes",
+      "esporte"
+    ],
+    "3329501": [
+      "montagem"
+    ],
+    "3511501": [
+      "geracao"
+    ],
+    "3511502": [
+      "controle",
+      "coordenacao",
+      "geracao",
+      "operacao",
+      "transmissao"
+    ],
+    "3512300": [
+      "transmissao"
+    ],
+    "3514000": [
+      "distribuicao"
+    ],
+    "3520402": [
+      "combustiveis",
+      "distribuicao",
+      "urbanas"
+    ],
+    "3530100": [
+      "condicionado",
+      "distribuicao",
+      "quente",
+      "vapor"
+    ],
+    "3600602": [
+      "caminhoes"
+    ],
+    "3831901": [
+      "aluminio",
+      "sucatas"
+    ],
+    "3831999": [
+      "metalicos"
+    ],
+    "3832700": [
+      "plasticos"
+    ],
+    "3839401": [
+      "usinas"
+    ],
+    "4110700": [
+      "edificacao",
+      "empreendimentos",
+      "imobiliarios"
+    ],
+    "4120400": [
+      "edificacao"
+    ],
+    "4211101": [
+      "drenagem",
+      "pavimentacao",
+      "ponte",
+      "rodovia",
+      "rodovias",
+      "saneamento",
+      "terraplenagem"
+    ],
+    "4211102": [
+      "aeroportos",
+      "drenagem",
+      "pavimentacao",
+      "pintura",
+      "pistas",
+      "ponte",
+      "rodovia",
+      "rodoviarias",
+      "saneamento",
+      "sinalizacao"
+    ],
+    "4212000": [
+      "drenagem",
+      "pavimentacao",
+      "ponte",
+      "rodovia",
+      "saneamento",
+      "terraplenagem"
+    ],
+    "4213800": [
+      "calcadas",
+      "drenagem",
+      "pavimentacao",
+      "ponte",
+      "pracas",
+      "rodovia",
+      "saneamento",
+      "terraplenagem",
+      "urbanizacao"
+    ],
+    "4221901": [
+      "drenagem",
+      "geracao",
+      "pavimentacao",
+      "ponte",
+      "rodovia",
+      "saneamento",
+      "terraplenagem"
+    ],
+    "4221902": [
+      "distribuicao",
+      "drenagem",
+      "estacoes",
+      "pavimentacao",
+      "ponte",
+      "rodovia",
+      "saneamento",
+      "terraplenagem"
+    ],
+    "4221903": [
+      "distribuicao",
+      "drenagem",
+      "pavimentacao",
+      "ponte",
+      "rodovia",
+      "saneamento",
+      "terraplenagem"
+    ],
+    "4221904": [
+      "drenagem",
+      "estacoes",
+      "pavimentacao",
+      "ponte",
+      "rodovia",
+      "saneamento",
+      "telecomunicacoes",
+      "terraplenagem"
+    ],
+    "4221905": [
+      "drenagem",
+      "estacoes",
+      "pavimentacao",
+      "ponte",
+      "rodovia",
+      "saneamento",
+      "telecomunicacoes",
+      "terraplenagem"
+    ],
+    "4222701": [
+      "abastecimento",
+      "coleta",
+      "construcoes",
+      "correlatas",
+      "drenagem",
+      "esgoto",
+      "pavimentacao",
+      "ponte",
+      "rodovia",
+      "saneamento",
+      "terraplenagem"
+    ],
+    "4222702": [
+      "drenagem",
+      "irrigacao",
+      "pavimentacao",
+      "ponte",
+      "rodovia",
+      "saneamento",
+      "terraplenagem"
+    ],
+    "4223500": [
+      "drenagem",
+      "pavimentacao",
+      "ponte",
+      "rodovia",
+      "saneamento",
+      "terraplenagem",
+      "transportes"
+    ],
+    "4291000": [
+      "drenagem",
+      "fluviais",
+      "pavimentacao",
+      "ponte",
+      "rodovia",
+      "saneamento",
+      "terraplenagem"
+    ],
+    "4292801": [
+      "drenagem",
+      "estruturas",
+      "montagem",
+      "pavimentacao",
+      "ponte",
+      "rodovia",
+      "saneamento",
+      "terraplenagem"
+    ],
+    "4292802": [
+      "drenagem",
+      "montagem",
+      "pavimentacao",
+      "ponte",
+      "rodovia",
+      "saneamento",
+      "terraplenagem"
+    ],
+    "4299501": [
+      "drenagem",
+      "esportivas",
+      "pavimentacao",
+      "ponte",
+      "rodovia",
+      "saneamento",
+      "terraplenagem"
+    ],
+    "4299599": [
+      "civil",
+      "drenagem",
+      "engenharia",
+      "pavimentacao",
+      "ponte",
+      "rodovia",
+      "saneamento",
+      "terraplenagem"
+    ],
+    "4311801": [
+      "demolicao",
+      "edificios",
+      "empreitada",
+      "estruturas"
+    ],
+    "4311802": [
+      "canteiro",
+      "empreitada",
+      "limpeza",
+      "preparacao",
+      "terreno"
+    ],
+    "4312600": [
+      "empreitada",
+      "perfuracoes",
+      "sondagens"
+    ],
+    "4313400": [
+      "empreitada",
+      "terraplenagem"
+    ],
+    "4319300": [
+      "empreitada",
+      "preparacao",
+      "terreno"
+    ],
+    "4321500": [
+      "empreitada"
+    ],
+    "4322301": [
+      "empreitada",
+      "hidraulicas",
+      "sanitarias"
+    ],
+    "4322302": [
+      "centrais",
+      "condicionado",
+      "empreitada"
+    ],
+    "4322303": [
+      "empreitada"
+    ],
+    "4329101": [
+      "empreitada",
+      "paineis"
+    ],
+    "4329102": [
+      "empreitada",
+      "fluvial",
+      "orientacao"
+    ],
+    "4329103": [
+      "elevadores",
+      "empreitada",
+      "escadas",
+      "esteiras"
+    ],
+    "4329104": [
+      "aeroportos",
+      "empreitada",
+      "iluminacao",
+      "montagem",
+      "portos",
+      "publicas",
+      "sinalizacao"
+    ],
+    "4329105": [
+      "acusticos",
+      "empreitada",
+      "termicos",
+      "tratamentos"
+    ],
+    "4329199": [
+      "empreitada"
+    ],
+    "4330401": [
+      "civil",
+      "empreitada",
+      "engenharia",
+      "impermeabilizacao"
+    ],
+    "4330402": [
+      "armarios",
+      "empreitada",
+      "portas",
+      "tetos"
+    ],
+    "4330403": [
+      "acabamento",
+      "empreitada"
+    ],
+    "4330404": [
+      "edificios",
+      "empreitada",
+      "pintura"
+    ],
+    "4330405": [
+      "aplicacao",
+      "empreitada",
+      "revestimentos"
+    ],
+    "4330499": [
+      "acabamento",
+      "empreitada"
+    ],
+    "4391600": [
+      "empreitada",
+      "fundacoes"
+    ],
+    "4399101": [
+      "empreitada"
+    ],
+    "4399102": [
+      "empreitada",
+      "estruturas"
+    ],
+    "4399103": [
+      "alvenaria",
+      "empreitada"
+    ],
+    "4399104": [
+      "cargas",
+      "empreitada",
+      "operacao",
+      "pessoas"
+    ],
+    "4399105": [
+      "empreitada",
+      "pocos"
+    ],
+    "4399199": [
+      "empreitada"
+    ],
+    "4511101": [
+      "automoveis",
+      "automovel",
+      "novos",
+      "utilitarios"
+    ],
+    "4511102": [
+      "automoveis",
+      "utilitarios"
+    ],
+    "4511103": [
+      "automoveis",
+      "automovel",
+      "novos",
+      "utilitarios"
+    ],
+    "4511104": [
+      "caminhao",
+      "caminhoes",
+      "novos"
+    ],
+    "4511105": [
+      "novos",
+      "reboques"
+    ],
+    "4511106": [
+      "novos",
+      "onibus"
+    ],
+    "4512902": [
+      "consignacao"
+    ],
+    "4520001": [
+      "mecanica"
+    ],
+    "4520002": [
+      "pintura"
+    ],
+    "4520005": [
+      "lavagem",
+      "lubrificacao"
+    ],
+    "4520006": [
+      "borracharia"
+    ],
+    "4530701": [
+      "novos"
+    ],
+    "4530702": [
+      "camaras",
+      "pneu",
+      "pneumaticos",
+      "pneus"
+    ],
+    "4530703": [
+      "novos"
+    ],
+    "4530705": [
+      "camaras",
+      "pneu",
+      "pneumaticos",
+      "pneus"
+    ],
+    "4530706": [
+      "novos"
+    ],
+    "4541203": [
+      "novas"
+    ],
+    "4541206": [
+      "novos"
+    ],
+    "4542102": [
+      "consignacao"
+    ],
+    "4611700": [
+      "materias",
+      "vivos"
+    ],
+    "4612500": [
+      "combustiveis",
+      "quimicos"
+    ],
+    "4613300": [
+      "ferragens"
+    ],
+    "4614100": [
+      "aeronaves",
+      "embarcacoes"
+    ],
+    "4616800": [
+      "viagem"
+    ],
+    "4618401": [
+      "cosmeticos"
+    ],
+    "4618402": [
+      "hospitalares",
+      "instrumentos",
+      "medico"
+    ],
+    "4623101": [
+      "vivos"
+    ],
+    "4623102": [
+      "animal",
+      "origem"
+    ],
+    "4623103": [
+      "algodao"
+    ],
+    "4623104": [
+      "folha"
+    ],
+    "4623106": [
+      "flores",
+      "gramas",
+      "plantas",
+      "sementes"
+    ],
+    "4623108": [
+      "acondicionamento",
+      "associada",
+      "materias"
+    ],
+    "4623199": [
+      "materias"
+    ],
+    "4631100": [
+      "laticinios",
+      "leite"
+    ],
+    "4632002": [
+      "farinhas"
+    ],
+    "4632003": [
+      "acondicionamento",
+      "associada",
+      "farinhas"
+    ],
+    "4633802": [
+      "vivas"
+    ],
+    "4633803": [
+      "alimentacao",
+      "coelhos",
+      "pequenos",
+      "vivos"
+    ],
+    "4634601": [
+      "carnes"
+    ],
+    "4634699": [
+      "carnes"
+    ],
+    "4635401": [
+      "mineral"
+    ],
+    "4635402": [
+      "refrigerante"
+    ],
+    "4635403": [
+      "acondicionamento",
+      "associada"
+    ],
+    "4637102": [
+      "acucar"
+    ],
+    "4637103": [
+      "gorduras",
+      "oleos"
+    ],
+    "4637105": [
+      "massas"
+    ],
+    "4639702": [
+      "acondicionamento",
+      "associada"
+    ],
+    "4641901": [
+      "tecidos"
+    ],
+    "4642702": [
+      "profissional",
+      "roupas",
+      "trabalho"
+    ],
+    "4643502": [
+      "bolsas",
+      "viagem"
+    ],
+    "4644301": [
+      "humano"
+    ],
+    "4644302": [
+      "veterinario"
+    ],
+    "4645101": [
+      "agulha",
+      "cirurgico",
+      "equipos",
+      "hospitalar",
+      "instrumentos",
+      "laboratorios",
+      "medico",
+      "seringa"
+    ],
+    "4645102": [
+      "agulha",
+      "equipos",
+      "ortopedia",
+      "proteses",
+      "seringa"
+    ],
+    "4645103": [
+      "agulha",
+      "equipos",
+      "odontologicos",
+      "seringa"
+    ],
+    "4646001": [
+      "cosmeticos"
+    ],
+    "4646002": [
+      "higiene"
+    ],
+    "4647801": [
+      "escritorio"
+    ],
+    "4649402": [
+      "eletronicos"
+    ],
+    "4649403": [
+      "recreativos"
+    ],
+    "4649405": [
+      "cortinas"
+    ],
+    "4649406": [
+      "luminarias"
+    ],
+    "4649407": [
+      "discos",
+      "fitas"
+    ],
+    "4649408": [
+      "conservacao",
+      "domiciliar",
+      "higiene",
+      "limpeza"
+    ],
+    "4649409": [
+      "acondicionamento",
+      "associada",
+      "conservacao",
+      "domiciliar",
+      "higiene",
+      "limpeza"
+    ],
+    "4649410": [
+      "pedras"
+    ],
+    "4651601": [
+      "informatica"
+    ],
+    "4651602": [
+      "informatica",
+      "suprimentos"
+    ],
+    "4652400": [
+      "componentes",
+      "comunicacao",
+      "eletronicos",
+      "telefonia"
+    ],
+    "4661300": [
+      "agropecuario"
+    ],
+    "4662100": [
+      "terraplenagem"
+    ],
+    "4664800": [
+      "hospitalar",
+      "medico"
+    ],
+    "4669901": [
+      "bombas"
+    ],
+    "4672900": [
+      "ferragens",
+      "ferramentas"
+    ],
+    "4673700": [
+      "eletrico"
+    ],
+    "4674500": [
+      "cimento"
+    ],
+    "4679601": [
+      "tintas"
+    ],
+    "4679602": [
+      "granitos"
+    ],
+    "4679603": [
+      "vidros"
+    ],
+    "4681801": [
+      "alcool",
+      "demais"
+    ],
+    "4681802": [
+      "combustiveis",
+      "realizado"
+    ],
+    "4681803": [
+      "combustiveis",
+      "origem",
+      "vegetal"
+    ],
+    "4681804": [
+      "combustiveis",
+      "origem"
+    ],
+    "4683400": [
+      "corretivos"
+    ],
+    "4684299": [
+      "quimicos"
+    ],
+    "4686902": [
+      "embalagens"
+    ],
+    "4687701": [
+      "residuos"
+    ],
+    "4687702": [
+      "residuos",
+      "sucatas"
+    ],
+    "4687703": [
+      "metalicos",
+      "residuos",
+      "sucatas"
+    ],
+    "4689301": [
+      "mineral"
+    ],
+    "4689302": [
+      "fibras"
+    ],
+    "4692300": [
+      "agropecuarios",
+      "insumos"
+    ],
+    "4693100": [
+      "agropecuarios",
+      "insumos"
+    ],
+    "4713004": [
+      "departamentos"
+    ],
+    "4713005": [
+      "aeroportos",
+      "francas",
+      "fronteiras",
+      "portos",
+      "terrestres"
+    ],
+    "4721103": [
+      "frios",
+      "laticinios"
+    ],
+    "4721104": [
+      "doces"
+    ],
+    "4722901": [
+      "carnes"
+    ],
+    "4729602": [
+      "conveniencia"
+    ],
+    "4731800": [
+      "combustiveis"
+    ],
+    "4741500": [
+      "pintura",
+      "tintas"
+    ],
+    "4742300": [
+      "eletrico"
+    ],
+    "4743100": [
+      "vidros"
+    ],
+    "4744001": [
+      "ferragens",
+      "ferramentas"
+    ],
+    "4744003": [
+      "hidraulicos"
+    ],
+    "4744004": [
+      "areia",
+      "pedra",
+      "telhas"
+    ],
+    "4744006": [
+      "pedras",
+      "revestimento"
+    ],
+    "4751201": [
+      "informatica",
+      "suprimentos"
+    ],
+    "4751202": [
+      "informatica",
+      "recarga"
+    ],
+    "4752100": [
+      "comunicacao",
+      "telefonia"
+    ],
+    "4753900": [
+      "video"
+    ],
+    "4754703": [
+      "iluminacao"
+    ],
+    "4755501": [
+      "tecidos"
+    ],
+    "4756300": [
+      "instrumentos"
+    ],
+    "4759801": [
+      "cortinas"
+    ],
+    "4761002": [
+      "jornais"
+    ],
+    "4762800": [
+      "discos",
+      "fitas"
+    ],
+    "4763601": [
+      "brinquedos"
+    ],
+    "4763602": [
+      "esportivos"
+    ],
+    "4763604": [
+      "pesca"
+    ],
+    "4763605": [
+      "embarcacoes",
+      "recreativos"
+    ],
+    "4771701": [
+      "farmaceuticos",
+      "manipulacao"
+    ],
+    "4771702": [
+      "farmaceuticos",
+      "manipulacao"
+    ],
+    "4771703": [
+      "farmaceuticos"
+    ],
+    "4771704": [
+      "veterinarios"
+    ],
+    "4772500": [
+      "cosmeticos",
+      "higiene"
+    ],
+    "4773300": [
+      "medicos",
+      "ortopedicos"
+    ],
+    "4774100": [
+      "optica"
+    ],
+    "4782202": [
+      "viagem"
+    ],
+    "4789001": [
+      "artesanatos"
+    ],
+    "4789002": [
+      "flores",
+      "naturais",
+      "plantas"
+    ],
+    "4789003": [
+      "objetos"
+    ],
+    "4789004": [
+      "vivos"
+    ],
+    "4789006": [
+      "pirotecnicos"
+    ],
+    "4789007": [
+      "escritorio"
+    ],
+    "4789008": [
+      "fotograficos"
+    ],
+    "4789009": [
+      "armas"
+    ],
+    "4912402": [
+      "regiao"
+    ],
+    "4921301": [
+      "coletivo",
+      "itinerario"
+    ],
+    "4921302": [
+      "coletivo",
+      "itinerario",
+      "regiao"
+    ],
+    "4922101": [
+      "coletivo",
+      "itinerario"
+    ],
+    "4922102": [
+      "coletivo",
+      "itinerario"
+    ],
+    "4922103": [
+      "coletivo",
+      "itinerario"
+    ],
+    "4923002": [
+      "automoveis",
+      "locacao",
+      "motorista"
+    ],
+    "4924800": [
+      "escolar"
+    ],
+    "4929901": [
+      "coletivo",
+      "fretamento",
+      "regime"
+    ],
+    "4929902": [
+      "coletivo",
+      "regime"
+    ],
+    "4929903": [
+      "organizacao",
+      "proprios",
+      "rodoviarios"
+    ],
+    "4929904": [
+      "organizacao",
+      "proprios",
+      "rodoviarios"
+    ],
+    "4929999": [
+      "rodoviarios"
+    ],
+    "4930201": [
+      "frete"
+    ],
+    "4930202": [
+      "frete"
+    ],
+    "4930203": [
+      "frete"
+    ],
+    "4930204": [
+      "frete",
+      "mudancas"
+    ],
+    "4950700": [
+      "turisticos"
+    ],
+    "5011401": [
+      "maritimo"
+    ],
+    "5011402": [
+      "maritimo"
+    ],
+    "5012201": [
+      "curso",
+      "longo",
+      "maritimo"
+    ],
+    "5012202": [
+      "curso",
+      "longo",
+      "maritimo"
+    ],
+    "5021101": [
+      "interior"
+    ],
+    "5021102": [
+      "interior"
+    ],
+    "5022001": [
+      "interior",
+      "linhas",
+      "regulares"
+    ],
+    "5022002": [
+      "interior",
+      "linhas",
+      "regulares"
+    ],
+    "5030101": [
+      "maritimo"
+    ],
+    "5091201": [
+      "travessia"
+    ],
+    "5091202": [
+      "travessia"
+    ],
+    "5099801": [
+      "passeios",
+      "turisticos"
+    ],
+    "5111100": [
+      "regular"
+    ],
+    "5112901": [
+      "aeronaves",
+      "locacao"
+    ],
+    "5211701": [
+      "emissao"
+    ],
+    "5211702": [
+      "guarda"
+    ],
+    "5211799": [
+      "depositos",
+      "terceiros"
+    ],
+    "5221400": [
+      "concessionarias",
+      "pontes",
+      "rodovias"
+    ],
+    "5222200": [
+      "rodoviarios"
+    ],
+    "5223100": [
+      "estacionamento"
+    ],
+    "5229001": [
+      "centrais",
+      "chamada"
+    ],
+    "5229002": [
+      "reboque"
+    ],
+    "5229099": [
+      "terrestres"
+    ],
+    "5231101": [
+      "infraestrutura"
+    ],
+    "5231103": [
+      "terminais"
+    ],
+    "5232000": [
+      "agenciamento",
+      "maritimo"
+    ],
+    "5240101": [
+      "aeroportos",
+      "campos",
+      "operacao"
+    ],
+    "5240199": [
+      "aereos"
+    ],
+    "5250803": [
+      "agenciamento",
+      "cargas"
+    ],
+    "5250804": [
+      "logistica",
+      "organizacao"
+    ],
+    "5320202": [
+      "rapida"
+    ],
+    "5611201": [
+      "buffet",
+      "restaurantes"
+    ],
+    "5611203": [
+      "buffet",
+      "casas",
+      "lanchonetes",
+      "sucos"
+    ],
+    "5611204": [
+      "buffet",
+      "especializados",
+      "estabelecimentos"
+    ],
+    "5611205": [
+      "buffet",
+      "especializados",
+      "estabelecimentos"
+    ],
+    "5612100": [
+      "buffet"
+    ],
+    "5620101": [
+      "buffet"
+    ],
+    "5620102": [
+      "buffet",
+      "eventos",
+      "recepcoes"
+    ],
+    "5620103": [
+      "buffet",
+      "cantinas"
+    ],
+    "5620104": [
+      "buffet",
+      "consumo",
+      "domiciliar"
+    ],
+    "5819100": [
+      "cadastros",
+      "graficos",
+      "listas"
+    ],
+    "5829800": [
+      "cadastros",
+      "graficos",
+      "listas"
+    ],
+    "5911102": [
+      "publicidade"
+    ],
+    "5912002": [
+      "audiovisual",
+      "sonora"
+    ],
+    "5913800": [
+      "distribuicao"
+    ],
+    "6021700": [
+      "aberta"
+    ],
+    "6022502": [
+      "assinatura",
+      "relacionadas"
+    ],
+    "6110801": [
+      "telefonia"
+    ],
+    "6110803": [
+      "comunicacao",
+      "multimidia"
+    ],
+    "6120501": [
+      "celular",
+      "movel",
+      "telefonia"
+    ],
+    "6120502": [
+      "movel"
+    ],
+    "6130200": [
+      "satelite"
+    ],
+    "6141800": [
+      "assinatura",
+      "operadoras",
+      "televisao"
+    ],
+    "6142600": [
+      "assinatura",
+      "micro",
+      "operadoras",
+      "televisao"
+    ],
+    "6143400": [
+      "assinatura",
+      "operadoras",
+      "satelite",
+      "televisao"
+    ],
+    "6190601": [
+      "acesso",
+      "comunicacoes"
+    ],
+    "6190602": [
+      "internet",
+      "protocolo"
+    ],
+    "6202300": [
+      "licenciamento"
+    ],
+    "6203100": [
+      "licenciamento"
+    ],
+    "6311900": [
+      "aplicacao",
+      "dados",
+      "internet"
+    ],
+    "6319400": [
+      "conteudo",
+      "internet",
+      "portais"
+    ],
+    "6391700": [
+      "agencias"
+    ],
+    "6410700": [
+      "central"
+    ],
+    "6422100": [
+      "carteira",
+      "multiplos"
+    ],
+    "6423900": [
+      "caixas",
+      "economicas"
+    ],
+    "6424702": [
+      "centrais",
+      "credito"
+    ],
+    "6424703": [
+      "credito"
+    ],
+    "6424704": [
+      "credito",
+      "rural"
+    ],
+    "6431000": [
+      "carteira",
+      "multiplos"
+    ],
+    "6432800": [
+      "investimento"
+    ],
+    "6434400": [
+      "agencias",
+      "fomento"
+    ],
+    "6435201": [
+      "credito",
+      "imobiliario",
+      "sociedades"
+    ],
+    "6435202": [
+      "associacoes"
+    ],
+    "6435203": [
+      "companhias"
+    ],
+    "6436100": [
+      "investimento",
+      "sociedades"
+    ],
+    "6437900": [
+      "credito",
+      "sociedades"
+    ],
+    "6438799": [
+      "instituicoes",
+      "intermediacao"
+    ],
+    "6450600": [
+      "sociedades"
+    ],
+    "6463800": [
+      "participacao",
+      "sociedades"
+    ],
+    "6470101": [
+      "fundos",
+      "investimento"
+    ],
+    "6470102": [
+      "fundos",
+      "investimento",
+      "previdenciarios"
+    ],
+    "6470103": [
+      "fundos",
+      "imobiliarios",
+      "investimento"
+    ],
+    "6491300": [
+      "fomento",
+      "sociedades"
+    ],
+    "6492100": [
+      "creditos"
+    ],
+    "6493000": [
+      "consorcios",
+      "direitos"
+    ],
+    "6499901": [
+      "clubes",
+      "investimento"
+    ],
+    "6499902": [
+      "investimento",
+      "sociedades"
+    ],
+    "6499903": [
+      "fundo"
+    ],
+    "6499904": [
+      "caixas"
+    ],
+    "6499905": [
+      "concessao"
+    ],
+    "6511101": [
+      "sociedade"
+    ],
+    "6511102": [
+      "auxilio"
+    ],
+    "6512000": [
+      "sociedade"
+    ],
+    "6520100": [
+      "sociedade"
+    ],
+    "6541300": [
+      "fechada"
+    ],
+    "6611801": [
+      "bolsa",
+      "valores"
+    ],
+    "6611802": [
+      "bolsa"
+    ],
+    "6611803": [
+      "bolsa",
+      "futuros"
+    ],
+    "6611804": [
+      "balcao",
+      "mercados",
+      "organizados"
+    ],
+    "6612601": [
+      "mobiliarios",
+      "titulos",
+      "valores"
+    ],
+    "6612602": [
+      "mobiliarios",
+      "titulos",
+      "valores"
+    ],
+    "6612604": [
+      "contratos"
+    ],
+    "6612605": [
+      "aplicacoes",
+      "investimentos"
+    ],
+    "6613400": [
+      "cartoes",
+      "credito"
+    ],
+    "6619301": [
+      "custodia"
+    ],
+    "6619302": [
+      "correspondentes"
+    ],
+    "6619303": [
+      "representacoes"
+    ],
+    "6619304": [
+      "caixas",
+      "eletronicos"
+    ],
+    "6619305": [
+      "cartoes",
+      "operadoras"
+    ],
+    "6621502": [
+      "auditoria"
+    ],
+    "6630400": [
+      "comissao",
+      "contrato",
+      "fundos"
+    ],
+    "6810201": [
+      "compra",
+      "imoveis",
+      "proprios",
+      "venda"
+    ],
+    "6810202": [
+      "imoveis",
+      "proprios"
+    ],
+    "6810203": [
+      "imoveis",
+      "loteamento",
+      "proprios"
+    ],
+    "6821801": [
+      "avaliacao",
+      "compra",
+      "imoveis",
+      "venda"
+    ],
+    "6821802": [
+      "imoveis"
+    ],
+    "6822600": [
+      "propriedade"
+    ],
+    "6911702": [
+      "auxiliares",
+      "justica"
+    ],
+    "6911703": [
+      "agente",
+      "propriedade"
+    ],
+    "6912500": [
+      "cartorios"
+    ],
+    "6920602": [
+      "tributaria"
+    ],
+    "7119702": [
+      "estudos"
+    ],
+    "7119703": [
+      "desenho"
+    ],
+    "7119704": [
+      "trabalho"
+    ],
+    "7119799": [
+      "relacionadas"
+    ],
+    "7210000": [
+      "ciencias",
+      "fisicas",
+      "naturais"
+    ],
+    "7220700": [
+      "ciencias",
+      "humanas",
+      "sociais"
+    ],
+    "7311400": [
+      "agencias"
+    ],
+    "7312200": [
+      "agenciamento",
+      "espacos"
+    ],
+    "7319001": [
+      "exposicoes",
+      "feiras"
+    ],
+    "7319002": [
+      "promocao",
+      "vendas"
+    ],
+    "7319003": [
+      "direto",
+      "marketing"
+    ],
+    "7420002": [
+      "aereas"
+    ],
+    "7420003": [
+      "fotograficos",
+      "laboratorios"
+    ],
+    "7420004": [
+      "eventos",
+      "festas"
+    ],
+    "7490103": [
+      "pecuarias"
+    ],
+    "7490104": [
+      "agenciamento",
+      "intermediacao"
+    ],
+    "7490105": [
+      "agenciamento",
+      "culturais",
+      "esportivas"
+    ],
+    "7711000": [
+      "automoveis",
+      "condutor",
+      "locacao"
+    ],
+    "7719501": [
+      "embarcacoes",
+      "locacao"
+    ],
+    "7719502": [
+      "aeronaves",
+      "locacao"
+    ],
+    "7719599": [
+      "condutor",
+      "locacao",
+      "meios"
+    ],
+    "7721700": [
+      "esportivos",
+      "recreativos"
+    ],
+    "7722500": [
+      "fitas",
+      "video"
+    ],
+    "7723300": [
+      "objetos"
+    ],
+    "7729201": [
+      "eletronicos",
+      "jogos"
+    ],
+    "7729202": [
+      "instrumentos",
+      "utensilios"
+    ],
+    "7729203": [
+      "medico"
+    ],
+    "7729299": [
+      "domesticos",
+      "objetos",
+      "pessoais"
+    ],
+    "7733100": [
+      "escritorio"
+    ],
+    "7739002": [
+      "cientificos",
+      "hospitalares",
+      "medicos"
+    ],
+    "7739003": [
+      "coberturas",
+      "estruturas",
+      "temporario"
+    ],
+    "7820500": [
+      "temporaria"
+    ],
+    "7830200": [
+      "humanos",
+      "recursos",
+      "terceiros"
+    ],
+    "7990200": [
+      "turismo"
+    ],
+    "8011101": [
+      "privada"
+    ],
+    "8011102": [
+      "guarda"
+    ],
+    "8012900": [
+      "valores"
+    ],
+    "8020001": [
+      "eletronico",
+      "monitoramento"
+    ],
+    "8111700": [
+      "combinados"
+    ],
+    "8112500": [
+      "prediais"
+    ],
+    "8121400": [
+      "domicilios",
+      "limpeza",
+      "predios"
+    ],
+    "8122200": [
+      "controle",
+      "urbanas"
+    ],
+    "8129000": [
+      "limpeza"
+    ],
+    "8211300": [
+      "combinados"
+    ],
+    "8219999": [
+      "documentos",
+      "especializados",
+      "preparacao"
+    ],
+    "8230001": [
+      "eventos",
+      "exposicoes",
+      "feiras",
+      "festas",
+      "organizacao"
+    ],
+    "8230002": [
+      "casas",
+      "eventos",
+      "festas"
+    ],
+    "8291100": [
+      "cadastrais",
+      "cobranca"
+    ],
+    "8292000": [
+      "contrato"
+    ],
+    "8299701": [
+      "consumo",
+      "medicao"
+    ],
+    "8299702": [
+      "alimentacao",
+      "emissao",
+      "vales"
+    ],
+    "8299703": [
+      "carimbos",
+      "gravacao"
+    ],
+    "8299704": [
+      "independentes",
+      "leiloeiros"
+    ],
+    "8299705": [
+      "contrato",
+      "fundos",
+      "levantamento"
+    ],
+    "8299706": [
+      "casas"
+    ],
+    "8299707": [
+      "acesso",
+      "salas"
+    ],
+    "8412400": [
+      "culturais",
+      "educacao",
+      "regulacao"
+    ],
+    "8413200": [
+      "economicas",
+      "regulacao"
+    ],
+    "8421300": [
+      "relacoes"
+    ],
+    "8423000": [
+      "justica"
+    ],
+    "8424800": [
+      "ordem"
+    ],
+    "8425600": [
+      "civil"
+    ],
+    "8430200": [
+      "obrigatoria"
+    ],
+    "8511200": [
+      "creche",
+      "infantil"
+    ],
+    "8512100": [
+      "escola",
+      "infantil"
+    ],
+    "8513900": [
+      "ensino",
+      "fundamental"
+    ],
+    "8520100": [
+      "ensino",
+      "medio"
+    ],
+    "8531700": [
+      "graduacao",
+      "superior"
+    ],
+    "8532500": [
+      "superior"
+    ],
+    "8533300": [
+      "extensao",
+      "superior"
+    ],
+    "8541400": [
+      "nivel",
+      "profissional"
+    ],
+    "8542200": [
+      "nivel",
+      "profissional",
+      "tecnologico"
+    ],
+    "8550301": [
+      "caixas",
+      "escolares"
+    ],
+    "8591100": [
+      "ensino",
+      "esportes"
+    ],
+    "8592901": [
+      "ensino"
+    ],
+    "8592902": [
+      "artes",
+      "cenicas",
+      "ensino"
+    ],
+    "8592903": [
+      "ensino",
+      "musica"
+    ],
+    "8592999": [
+      "cultura",
+      "ensino"
+    ],
+    "8593700": [
+      "ensino"
+    ],
+    "8599601": [
+      "condutores",
+      "formacao"
+    ],
+    "8599602": [
+      "cursos"
+    ],
+    "8599603": [
+      "informatica",
+      "treinamento"
+    ],
+    "8599604": [
+      "gerencial",
+      "profissional",
+      "treinamento"
+    ],
+    "8599605": [
+      "concursos",
+      "cursos"
+    ],
+    "8599699": [
+      "ensino"
+    ],
+    "8610101": [
+      "hospitalar"
+    ],
+    "8610102": [
+      "hospitalares",
+      "pronto",
+      "socorro",
+      "urgencias"
+    ],
+    "8621601": [
+      "movel"
+    ],
+    "8622400": [
+      "pacientes",
+      "remocao"
+    ],
+    "8630501": [
+      "cirurgicos",
+      "medica",
+      "procedimentos",
+      "realizacao",
+      "recursos"
+    ],
+    "8630502": [
+      "ambulatorial",
+      "complementares",
+      "exames",
+      "medica",
+      "realizacao",
+      "recursos"
+    ],
+    "8630503": [
+      "ambulatorial",
+      "consultas",
+      "medica"
+    ],
+    "8630504": [
+      "odontologica"
+    ],
+    "8630506": [
+      "vacinacao"
+    ],
+    "8630507": [
+      "assistida",
+      "reproducao"
+    ],
+    "8630599": [
+      "ambulatorial"
+    ],
+    "8640201": [
+      "laboratorios"
+    ],
+    "8640202": [
+      "clinicos",
+      "laboratorios"
+    ],
+    "8640204": [
+      "tomografia"
+    ],
+    "8640205": [
+      "diagnostico"
+    ],
+    "8640206": [
+      "magnetica"
+    ],
+    "8640207": [
+      "diagnostico",
+      "imagem"
+    ],
+    "8640208": [
+      "diagnostico",
+      "exames",
+      "grafico",
+      "registro"
+    ],
+    "8640209": [
+      "diagnostico",
+      "endoscopia",
+      "exames",
+      "metodos",
+      "opticos"
+    ],
+    "8640214": [
+      "humanos",
+      "tecidos"
+    ],
+    "8640299": [
+      "complementacao",
+      "diagnostica",
+      "terapeutica"
+    ],
+    "8650001": [
+      "enfermagem"
+    ],
+    "8650002": [
+      "nutricao",
+      "profissionais"
+    ],
+    "8650003": [
+      "psicologia"
+    ],
+    "8650004": [
+      "fisioterapia"
+    ],
+    "8650006": [
+      "fonoaudiologia"
+    ],
+    "8650007": [
+      "terapia"
+    ],
+    "8650099": [
+      "profissionais"
+    ],
+    "8690901": [
+      "complementares",
+      "praticas"
+    ],
+    "8690902": [
+      "humano",
+      "leite"
+    ],
+    "8711501": [
+      "clinicas",
+      "geriatricas"
+    ],
+    "8711502": [
+      "idosos",
+      "instituicoes"
+    ],
+    "8711503": [
+      "fisicos"
+    ],
+    "8711504": [
+      "centros",
+      "pacientes"
+    ],
+    "8711505": [
+      "idosos",
+      "residenciais"
+    ],
+    "8712300": [
+      "infraestrutura",
+      "paciente"
+    ],
+    "8720401": [
+      "centros",
+      "psicossocial"
+    ],
+    "8720499": [
+      "dependencia",
+      "grupos",
+      "portadores",
+      "psicossocial",
+      "quimica"
+    ],
+    "8730102": [
+      "assistenciais"
+    ],
+    "9001902": [
+      "musical"
+    ],
+    "9001906": [
+      "iluminacao"
+    ],
+    "9001999": [
+      "artes",
+      "cenicas",
+      "complementares"
+    ],
+    "9002701": [
+      "independentes",
+      "plasticos"
+    ],
+    "9002702": [
+      "restauracao"
+    ],
+    "9003500": [
+      "artes",
+      "cenicas",
+      "espacos"
+    ],
+    "9101500": [
+      "arquivos",
+      "bibliotecas"
+    ],
+    "9102301": [
+      "exploracao",
+      "historicos",
+      "lugares",
+      "museus",
+      "predios"
+    ],
+    "9102302": [
+      "conservacao",
+      "historicos",
+      "lugares",
+      "predios",
+      "restauracao"
+    ],
+    "9103100": [
+      "jardins",
+      "parques",
+      "protecao",
+      "reservas"
+    ],
+    "9200301": [
+      "casas"
+    ],
+    "9200302": [
+      "corridas"
+    ],
+    "9311500": [
+      "esportes"
+    ],
+    "9312300": [
+      "clubes",
+      "esportivos",
+      "sociais"
+    ],
+    "9313100": [
+      "fisico"
+    ],
+    "9319101": [
+      "esportivos",
+      "eventos",
+      "promocao"
+    ],
+    "9321200": [
+      "parques",
+      "tematicos"
+    ],
+    "9329802": [
+      "exploracao"
+    ],
+    "9329803": [
+      "exploracao",
+      "jogos"
+    ],
+    "9329804": [
+      "eletronicos",
+      "exploracao",
+      "jogos",
+      "recreativos"
+    ],
+    "9411100": [
+      "empresariais"
+    ],
+    "9412001": [
+      "fiscalizacao",
+      "profissional"
+    ],
+    "9412099": [
+      "profissionais"
+    ],
+    "9430800": [
+      "associacoes",
+      "defesa",
+      "direitos",
+      "sociais"
+    ],
+    "9492800": [
+      "politicas"
+    ],
+    "9493600": [
+      "cultura"
+    ],
+    "9511800": [
+      "perifericos"
+    ],
+    "9521500": [
+      "eletroeletronicos"
+    ],
+    "9529101": [
+      "bolsas",
+      "viagem"
+    ],
+    "9529102": [
+      "chaveiros"
+    ],
+    "9529105": [
+      "mobiliario"
+    ],
+    "9601701": [
+      "lavanderias"
+    ],
+    "9602502": [
+      "cuidados"
+    ],
+    "9603301": [
+      "cemiterios"
+    ],
+    "9609202": [
+      "agencias"
+    ],
+    "9609204": [
+      "exploracao"
+    ],
+    "9609205": [
+      "banhos"
+    ],
+    "9609206": [
+      "colocacao"
+    ],
+    "9609207": [
+      "alojamento",
+      "domesticos"
+    ],
+    "9609208": [
+      "domesticos",
+      "higiene"
+    ],
+    "0112101": [
+      "algodao"
+    ],
+    "0112199": [
+      "fibras",
+      "temporaria"
+    ],
+    "0113000": [
+      "acucar"
+    ],
+    "0116499": [
+      "temporaria"
+    ],
+    "0119999": [
+      "plantas",
+      "temporaria"
+    ],
+    "0122900": [
+      "flores",
+      "plantas"
+    ],
+    "0133499": [
+      "frutas",
+      "permanente"
+    ],
+    "0139303": [
+      "pimenta"
+    ],
+    "0139304": [
+      "plantas"
+    ],
+    "0139399": [
+      "permanente",
+      "plantas"
+    ],
+    "0141501": [
+      "sementes"
+    ],
+    "0141502": [
+      "formacao",
+      "sementes"
+    ],
+    "0142300": [
+      "formas",
+      "mudas",
+      "vegetal"
+    ],
+    "0151201": [
+      "bovinos",
+      "corte"
+    ],
+    "0151202": [
+      "bovinos",
+      "leite"
+    ],
+    "0151203": [
+      "bovinos"
+    ],
+    "0155501": [
+      "corte"
+    ],
+    "0155502": [
+      "pintos"
+    ],
+    "0161001": [
+      "controle"
+    ],
+    "0161003": [
+      "preparacao",
+      "terreno"
+    ],
+    "0162801": [
+      "artificial"
+    ],
+    "0162803": [
+      "manejo"
+    ],
+    "0210101": [
+      "eucalipto"
+    ],
+    "0210105": [
+      "especies"
+    ],
+    "0210106": [
+      "mudas"
+    ],
+    "0210108": [
+      "vegetal"
+    ],
+    "0220902": [
+      "vegetal"
+    ],
+    "0220903": [
+      "coleta"
+    ],
+    "0220904": [
+      "coleta"
+    ],
+    "0220905": [
+      "coleta"
+    ],
+    "0220906": [
+      "conservacao"
+    ],
+    "0220999": [
+      "coleta"
+    ],
+    "0311601": [
+      "peixes"
+    ],
+    "0311603": [
+      "coleta"
+    ],
+    "0312401": [
+      "peixes"
+    ],
+    "0312403": [
+      "aquaticos",
+      "coleta"
+    ],
+    "0321301": [
+      "peixes"
+    ],
+    "0321303": [
+      "ostras"
+    ],
+    "0321304": [
+      "ornamentais",
+      "peixes"
+    ],
+    "0322101": [
+      "peixes"
+    ],
+    "0322103": [
+      "ostras"
+    ],
+    "0322104": [
+      "ornamentais",
+      "peixes"
+    ],
+    "0600003": [
+      "areias"
+    ],
+    "0710301": [
+      "ferro"
+    ],
+    "0710302": [
+      "ferro"
+    ],
+    "0721901": [
+      "aluminio"
+    ],
+    "0721902": [
+      "aluminio"
+    ],
+    "0724301": [
+      "metais"
+    ],
+    "0724302": [
+      "metais"
+    ],
+    "0810002": [
+      "granito"
+    ],
+    "0810004": [
+      "calcario"
+    ],
+    "0810006": [
+      "areia"
+    ],
+    "0810099": [
+      "pedras"
+    ],
+    "0891600": [
+      "fertilizantes",
+      "quimicos"
+    ],
+    "0892403": [
+      "tratamentos"
+    ],
+    "0893200": [
+      "pedras"
+    ],
+    "0990401": [
+      "ferro"
+    ],
+    "0990402": [
+      "metalicos"
+    ]
+  }
+}

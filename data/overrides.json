@@ -47,7 +47,27 @@
     "32507": [
       "material medico",
       "material hospitalar",
+      "material medico hospitalar",
+      "materiais medico hospitalares",
+      "medico hospitalar",
+      "seringa descartavel",
+      "seringas descartaveis",
+      "seringa de insulina",
+      "medicina nuclear",
+      "material de odontologia",
+      "materiais de odontologia",
+      "equipamento odontologico",
+      "equipamentos odontologicos",
+      "materiais odontologicos",
       "material odontologico",
+      "aparelho odontologico",
+      "aparelhos odontologicos",
+      "material de odontologia",
+      "materiais de odontologia",
+      "medicina regenerativa",
+      "medicina fetal",
+      "servicos de odontologia",
+      "especial de odontologia",
       "dispositivo medico",
       "produto para saude",
       "gaze",
@@ -74,7 +94,16 @@
       "coffe break",
       "refeicoes leves",
       "refeicoes",
-      "buffet"
+      "refeicoes prontas",
+      "fornecimento de refeicoes",
+      "aquisicao de refeicoes",
+      "refeicoes marmitex",
+      "buffet",
+      "servico de buffet",
+      "servicos de buffet",
+      "fornecimento de alimentacao",
+      "distribuicao de alimentacao",
+      "ornamentacao e buffet"
     ],
     "20": [
       "detergente",
@@ -101,7 +130,213 @@
       "transporte de cargas",
       "frete",
       "transporte de mercadorias",
-      "servico de transporte rodoviario de carga"
+      "servico de transporte rodoviario de carga",
+      "frete rodoviario",
+      "frete de cargas",
+      "servico de frete"
+    ],
+    "64": [
+      "instituicao financeira",
+      "instituicoes financeiras",
+      "banco comercial",
+      "servicos bancarios",
+      "servico bancario"
+    ],
+    "46451": [
+      "instrumento cirurgico",
+      "instrumentos cirurgicos",
+      "instrumento medico",
+      "instrumentos medicos",
+      "material medico hospitalar",
+      "materiais medico hospitalares",
+      "material de laboratorio",
+      "materiais de laboratorio",
+      "reagente de laboratorio",
+      "reagentes de laboratorio",
+      "equipamento medico",
+      "equipamentos medico hospitalares",
+      "produto para saude",
+      "produtos para saude",
+      "insumo hospitalar",
+      "insumos hospitalares",
+      "instrumento odontologico",
+      "instrumentos odontologicos",
+      "material odontologico",
+      "materiais odontologicos",
+      "dispositivo medico",
+      "dispositivos medicos",
+      "fio cirurgico",
+      "fios cirurgicos",
+      "equipamento de laboratorio",
+      "equipamentos de laboratorio",
+      "vidraria de laboratorio",
+      "vidrarias de laboratorio",
+      "reagente laboratorial",
+      "reagentes laboratoriais",
+      "insumo laboratorial",
+      "insumos laboratoriais",
+      "equipamento laboratorial",
+      "equipamentos laboratoriais",
+      "insumo laboratorio",
+      "insumos laboratorio",
+      "insumos para laboratorio",
+      "sonda nasogastrica",
+      "material laboratorial",
+      "materiais laboratoriais",
+      "vidrarias e reagentes",
+      "microscopio",
+      "microscopios",
+      "agulha",
+      "seringa",
+      "atadura",
+      "agulhas e seringas",
+      "equipos",
+      "equipo de bomba",
+      "insumos de reacao",
+      "materiais de procedimento",
+      "laboratorio publico",
+      "permanente laboratorio",
+      "laboratorio municipal"
+    ],
+    "77110": [
+      "locacao de veiculos",
+      "locacao de veiculo",
+      "locacao de automoveis",
+      "locacao de automovel",
+      "aluguel de veiculos",
+      "aluguel de automovel"
+    ],
+    "80111": [
+      "vigilancia patrimonial",
+      "vigilancia privada",
+      "seguranca patrimonial",
+      "vigilancia armada",
+      "seguranca privada"
+    ],
+    "81214": [
+      "limpeza de predios",
+      "limpeza predial",
+      "limpeza e conservacao",
+      "limpeza domiciliar",
+      "servicos de limpeza",
+      "limpeza e conservacao predial",
+      "limpeza hospitalar",
+      "auxiliar de limpeza"
+    ],
+    "49213": [
+      "transporte coletivo",
+      "transporte coletivo de passageiros",
+      "transporte rodoviario coletivo",
+      "transporte escolar"
+    ],
+    "41204": [
+      "construcao de edificio",
+      "construcao de edificios",
+      "obra de edificacao",
+      "execucao de edificacao",
+      "construcao de edificacao"
+    ],
+    "82300": [
+      "organizacao de eventos",
+      "producao de eventos",
+      "producao de evento",
+      "realizacao de evento",
+      "realizacao de eventos",
+      "realizacao de festa",
+      "realizacao da festa",
+      "planejamento de eventos",
+      "execucao de eventos",
+      "eventos",
+      "conferencia municipal"
+    ],
+    "4511101": [
+      "veiculo automotor",
+      "veiculos automotores",
+      "automovel",
+      "automoveis"
+    ],
+    "4511103": [
+      "veiculo automotor",
+      "veiculos automotores",
+      "automovel",
+      "automoveis"
+    ],
+    "4511104": [
+      "caminhao",
+      "caminhoes"
+    ],
+    "4530701": [
+      "pecas automotivas",
+      "pecas de veiculos",
+      "pecas e acessorios"
+    ],
+    "4530703": [
+      "pecas automotivas",
+      "pecas de veiculos",
+      "pecas e acessorios"
+    ],
+    "4530706": [
+      "pecas automotivas",
+      "pecas de veiculos",
+      "pecas e acessorios"
+    ],
+    "4541206": [
+      "pecas de motocicleta",
+      "pecas de motocicletas",
+      "pecas para motos"
+    ],
+    "1413401": [
+      "uniformes profissionais",
+      "uniforme profissional",
+      "roupas profissionais"
+    ],
+    "1413403": [
+      "uniformes profissionais",
+      "uniforme profissional",
+      "roupas profissionais"
+    ],
+    "8541400": [
+      "curso tecnico",
+      "cursos tecnicos",
+      "educacao profissional",
+      "capacitacao profissional"
+    ],
+    "8542200": [
+      "curso tecnologico",
+      "educacao profissional",
+      "capacitacao profissional"
+    ],
+    "7990200": [
+      "agencia de viagens",
+      "agencias de viagens",
+      "agencia de turismo",
+      "pacote de turismo",
+      "receptivo turistico"
+    ],
+    "4530702": [
+      "pneus",
+      "pneu",
+      "camaras de ar",
+      "camara de ar",
+      "protetores de camara"
+    ],
+    "4530705": [
+      "pneus",
+      "pneu",
+      "camaras de ar",
+      "camara de ar",
+      "protetores de camara"
+    ],
+    "47512": [
+      "suprimentos de impressao",
+      "suprimentos para impressora",
+      "suprimentos para impressoras",
+      "suprimentos de informatica",
+      "cartucho de toner",
+      "cartuchos de toner",
+      "equipamentos de informatica",
+      "equipamento de informatica",
+      "equipamentos de tecnologia"
     ]
   }
 }

@@ -266,7 +266,7 @@ function publicFile(urlPath: string): string | null {
 function motivoOf(alert: { reasons: Array<{ term: string; snippet: string }>; tender: { objeto: string | null } }): string {
   const r = alert.reasons[0];
   if (!r) return '';
-  return readablePhrase(r.term, alert.tender.objeto ?? r.snippet).replace(/[\s,;:.)(\-–]+$/, '');
+  return readablePhrase(r.term, alert.tender.objeto ?? r.snippet);
 }
 
 async function consulta(cnpj: string) {

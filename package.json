@@ -6,6 +6,7 @@
     "collect": "tsx src/collect.ts",
     "collect-items": "tsx src/collect-items.ts",
     "terms": "tsx src/terms.ts",
+    "ambiguity": "tsx scripts/build-unigram-ambiguity.ts",
     "filter": "tsx src/filter.ts",
     "send": "tsx src/send.ts",
     "web": "tsx src/web.ts",
@@ -16,7 +17,8 @@
     "beta:daily": "tsx src/beta-daily.ts",
     "test:beta": "node --import tsx --test src/beta.test.ts",
     "test:security": "node --import tsx --test src/test-security.ts",
-    "test:step3": "node --import tsx --test src/test-smtp-scheduler.ts"
+    "test:step3": "node --import tsx --test src/test-smtp-scheduler.ts",
+    "test:filtro": "node --import tsx --test src/filter.test.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",

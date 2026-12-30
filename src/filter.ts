@@ -3,7 +3,7 @@ import path from 'node:path';
 import { listOpenTenders, loadItems, openDb, saveItems, type TenderRow } from './db.ts';
 import { getJson } from './http.ts';
 import { CACHE } from './paths.ts';
-import { contentTokens, loadTerms, normalize, prepareText, stem, stripAccents, type CnaeTerms } from './terms.ts';
+import { contentTokens, familyKey, isAmbiguousUnigram, loadTerms, normalize, phraseTokens, prepareText, stem, stripAccents, type CnaeTerms } from './terms.ts';
 import {
   cnaeLink,
   cnaeRole,
@@ -183,25 +183,122 @@ function dropComplementMatch(core: string, text: string, cnaeId: string): boolea
 // Tokens + radicais por texto: bestReasons testa centenas de termos no mesmo texto.
 const textCache = new Map<string, { toks: string[]; stems: string[] }>();
 const termCache = new Map<string, { toks: string[]; stems: string[] }>();
-function tokenize(text: string, prepare: boolean) {
+function tokenize(text: string, prepare: boolean, phrases = false) {
   const cache = prepare ? textCache : termCache;
-  let hit = cache.get(text);
+  const key = phrases ? `p:${text}` : text;
+  let hit = cache.get(key);
   if (!hit) {
     if (cache.size > 100_000) cache.clear();
-    const toks = contentTokens(prepare ? prepareText(text) : text);
+    const source = prepare ? prepareText(text) : text;
+    const toks = phrases ? phraseTokens(source) : contentTokens(source);
     hit = { toks, stems: toks.map(stem) };
-    cache.set(text, hit);
+    cache.set(key, hit);
   }
   return hit;
 }
 
+/** Palavras sem sentido de ramo: só valem dentro de expressão composta. */
+const EMPTY_UNI = new Set(
+  'multiplo multiplos novo novos natural naturais profissional profissionais relacionado relacionada relacionados relacionadas'.split(' '),
+);
+const CONTEXT_BEFORE = new Set(
+  'secretaria departamento fundo centro complexo parque predio destinado destinada destinados destinadas atender atendimento incluindo incluso inclusa inclusos inclusas'.split(' '),
+);
+const OBJECT_START = /^(aquisicao|aquisicoes|fornecimento|contratacao|prestacao|registro|compra|compras|locacao|servico|servicos|curso|cursos)$/;
+const VEHICLE_HEAD = new Set('utilitario utilitarios veiculo veiculos automovel automoveis automotor automotores suv caminhonete caminhonetes onibus'.split(' '));
+const ORGAN_AFTER = new Set('municipal municipio vereador vereadores'.split(' '));
+const ACTIVITY_UNI = new Set('locacao aluguel comercio fabricacao prestacao'.split(' '));
+
+let unigramOwners: Map<string, Set<string>> | null = null;
+function ownersOf(stemKey: string): Set<string> {
+  if (!unigramOwners) {
+    unigramOwners = new Map();
+    for (const row of loadTerms()) {
+      for (const term of row.terms) {
+        if (term.includes(' ')) continue;
+        const key = stem(term);
+        const set = unigramOwners.get(key) ?? new Set<string>();
+        set.add(row.id);
+        unigramOwners.set(key, set);
+      }
+    }
+  }
+  return unigramOwners.get(stemKey) ?? new Set();
+}
+
+function packVocab(pack: Pack): Set<string> {
+  const vocab = new Set<string>();
+  for (const term of pack.terms) {
+    for (const tok of phraseTokens(term)) vocab.add(stem(tok));
+  }
+  for (const tok of phraseTokens(pack.meta.descricao)) vocab.add(stem(tok));
+  return vocab;
+}
+
+/**
+ * Unigrama ambíguo vale quando está no que se compra, inclusive em enumeração.
+ * Não vale em órgão, local, destino, nem quando só qualifica veículo.
+ * Palavra vazia continua exigindo expressão composta.
+ * Se a palavra seguinte nomeia outro ramo, ou a locação é de outra coisa, não vale.
+ */
+function ambiguousAsObject(text: string, term: string, pack: Pack): boolean {
+  const rawTerm = normalize(term);
+  if (EMPTY_UNI.has(rawTerm) || EMPTY_UNI.has(stem(rawTerm))) return false;
+  const want = familyKey(term);
+  const core = objectCore(text);
+  const source = core.split(' ').filter(Boolean).length >= 3 ? core : text;
+  const words = normalize(prepareText(source)).split(' ').filter(Boolean);
+  const content = phraseTokens(prepareText(source));
+  const keys = words.map((w) => familyKey(w));
+  let start = 0;
+  const verbAt = words.findIndex((w) => OBJECT_START.test(w) || OBJECT_START.test(stem(w)));
+  if (verbAt >= 0) start = verbAt;
+  const adjective = /(ivo|iva|icos|icas|ico|ica)$/.test(stem(rawTerm)) || want === 'esport';
+  const vocab = packVocab(pack);
+  const desc = new Set(phraseTokens(pack.meta.descricao).map((w) => familyKey(w)));
+  const activity = ACTIVITY_UNI.has(stem(rawTerm));
+  for (let i = 0; i < words.length; i++) {
+    if (keys[i] !== want) continue;
+    if (i < start) continue;
+    const before = words.slice(Math.max(0, i - 6), i);
+    if (before.some((w) => CONTEXT_BEFORE.has(w))) continue;
+    if (/\bcom fornecimento\b/.test(before.join(' '))) continue;
+    const next = words[i + 1] ?? '';
+    if (ORGAN_AFTER.has(next)) continue;
+    const after = words.slice(i + 1, i + 4);
+    if (after.some((w) => w === 'incluso' || w === 'inclusa' || w === 'incluindo')) continue;
+    if (adjective && i > 0 && VEHICLE_HEAD.has(stem(words[i - 1]))) continue;
+    const at = content.findIndex((w) => familyKey(w) === want);
+    const follower = at >= 0 ? content[at + 1] : undefined;
+    const followerStem = follower ? stem(follower) : '';
+    const modifier = follower ? /(al|ar|ico|ica|oso|osa|ivo|iva|ario|aria|or|ora|es|is)$/.test(follower) || /(al|ar|ic|os|iv|ari)$/.test(followerStem) : false;
+    if (followerStem && !vocab.has(followerStem)) {
+      const alt = followerStem.endsWith('a') ? `${followerStem.slice(0, -1)}o` : followerStem;
+      const foreign = modifier && [followerStem, alt].some((key) => [...ownersOf(key)].some((id) => id !== pack.meta.id));
+      if (foreign) continue;
+      if (activity) continue;
+    }
+    if (activity && followerStem && !vocab.has(followerStem)) continue;
+    if (activity && !followerStem && !desc.has(want)) continue;
+    if (!desc.has(want) && !activity && followerStem && !vocab.has(followerStem)) {
+      const companion = content.some((w) => vocab.has(stem(w)) && familyKey(w) !== want);
+      if (!companion) continue;
+    }
+    return true;
+  }
+  return false;
+}
+
 function matchTerm(text: string, term: string): string | null {
-  const { toks: textToks, stems: tStem } = tokenize(text, true);
-  const { toks: termToks, stems: qStem } = tokenize(term, false);
+  const phrase = term.includes(' ');
+  const { toks: textToks, stems: tStem } = tokenize(text, true, phrase);
+  const { toks: termToks, stems: qStem } = tokenize(term, false, phrase);
   if (!termToks.length || !textToks.length) return null;
-  const maxGap = qStem.length === 2 ? 1 : 0;
-  for (let i = 0; i < tStem.length; i++) {
-    if (tStem[i] !== qStem[0]) continue;
+  const tKeys = qStem.length === 1 ? tStem.map((s, i) => familyKey(textToks[i] ?? s)) : tStem;
+  const qKeys = qStem.length === 1 ? [familyKey(termToks[0] ?? qStem[0])] : qStem;
+  const maxGap = qKeys.length === 2 ? 1 : 0;
+  for (let i = 0; i < tKeys.length; i++) {
+    if (tKeys[i] !== qKeys[0]) continue;
     let k = i;
     let ok = true;
     for (let q = 1; q < qStem.length; q++) {
@@ -250,11 +347,8 @@ function bestReasons(
   const source = core.split(' ').filter(Boolean).length >= 3 ? core : text;
   const sewer = isSewerCleaning(text);
   for (const pack of packs) {
+    const packHits: (Reason & { _score: number })[] = [];
     for (const term of pack.terms) {
-      // Objeto de papel desconhecido: palavra solta só vale da CNAE principal (efetiva); de secundária, só termo de 2+ palavras.
-      if (strongOnly && !term.includes(' ') && !pack.principal) continue;
-      // Adjetivo sozinho (hospitalar, odontológico) não diz o que se compra: só conta dentro de frase.
-      if (ADJ_PRINCIPAL_ONLY && !term.includes(' ') && /(ar|ares|ico|ica|icos|icas)$/.test(term)) continue;
       let snippet = matchTerm(source, term);
       if (!snippet) {
         const inFull = matchTerm(text, term);
@@ -262,7 +356,10 @@ function bestReasons(
         snippet = inFull;
       }
       if (sewer) continue;
-      found.push({
+      const adjectiveOnly = ADJ_PRINCIPAL_ONLY && !term.includes(' ') && /(ar|ares|ico|ica|icos|icas)$/.test(term);
+      const secondaryLoose = strongOnly && !term.includes(' ') && !pack.principal;
+      if (secondaryLoose || adjectiveOnly) continue;
+      packHits.push({
         cnae: pack.meta.id,
         cnaeFmt: pack.meta.fmt,
         cnaeDescricao: pack.meta.descricao,
@@ -272,6 +369,13 @@ function bestReasons(
         itemNumero,
         _score: termScore(term, pack.principal),
       });
+    }
+    // Palavra ambígua só entra se for o objeto do edital, não contexto de órgão ou local.
+    for (const hit of packHits) {
+      if (isAmbiguousUnigram(hit.term, pack.meta.id) && !hit.term.includes(' ') && !ambiguousAsObject(text, hit.term, pack)) {
+        continue;
+      }
+      found.push(hit);
     }
   }
   found.sort((a, b) => b._score - a._score);
