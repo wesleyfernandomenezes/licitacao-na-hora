@@ -6,10 +6,12 @@
  *
  * Regra (determinística):
  * - conta editais com prazo > 2026-12-21 cujo objeto contém o unigrama (radical);
- * - companion = outro radical do mesmo pacote CNAE ou da denominação/classe,
+ * - companion = outro radical da denominação ou da classe CNAE,
  *   fora de palavras genéricas e de radicais com DF > 400 na própria base;
  * - ambíguo se docs >= 4 e companion/docs < 0.40;
- * - se docs <= 8, a palavra fica específica (ex.: arroz): amostra pequena demais para bloquear.
+ * - se docs <= 8, a palavra fica específica (ex.: arroz): amostra pequena demais para bloquear;
+ * - se em >= 70% dos editais a palavra vem logo depois de aquisição/fornecimento/compra,
+ *   ela nomeia o bem comprado (ex.: medicamentos) e continua podendo casar sozinha.
  */
 import fs from 'node:fs';
 import os from 'node:os';
@@ -24,6 +26,7 @@ const MIN_DOCS = 4;
 const MAX_COMPANION_RATE = 0.4;
 const RARE_KEEP_MAX_DOCS = 8;
 const MAX_COMPANION_DF = 400;
+const BUY_NEAR_KEEP = 0.7;
 
 const GENERIC = new Set(
   `comercio comercial varejista atacadista atacado servico atividade fabricacao produto material
@@ -54,6 +57,7 @@ function main(): void {
     .prepare(`SELECT objeto FROM tenders WHERE data_encerramento_proposta > ? AND objeto IS NOT NULL`)
     .all(ASOF) as Array<{ objeto: string }>;
   const docs = rows.map((r) => stemsOf(r.objeto));
+  const tokenDocs = rows.map((r) => contentTokens(prepareText(r.objeto)).map(stem));
   const df = new Map<string, number>();
   for (const doc of docs) for (const s of doc) df.set(s, (df.get(s) ?? 0) + 1);
 
@@ -62,13 +66,9 @@ function main(): void {
 
   for (const row of terms) {
     const meta = byId.get(row.id);
+    // Companheiros saem só da denominação oficial. Termo manual não pode
+    // “desambiguar” a palavra solta e trazer o falso positivo de volta.
     const companionsBase = new Set<string>();
-    for (const term of row.terms) {
-      for (const tok of contentTokens(term)) {
-        const s = stem(tok);
-        if (!GENERIC.has(tok) && !GENERIC.has(s) && (df.get(s) ?? 0) <= MAX_COMPANION_DF) companionsBase.add(s);
-      }
-    }
     if (meta) {
       for (const field of [meta.descricao, meta.classe]) {
         for (const tok of contentTokens(field)) {
@@ -97,7 +97,19 @@ function main(): void {
       }
       const rate = n ? hit / n : 1;
       stats.push({ cnae: row.id, term, docs: n, companion: hit, rate: Number(rate.toFixed(4)) });
-      if (n >= MIN_DOCS && n > RARE_KEEP_MAX_DOCS && rate < MAX_COMPANION_RATE) {
+      let buyNear = 0;
+      if (n) {
+        for (const toks of tokenDocs) {
+          const idxs = toks.map((s, i) => (s === u ? i : -1)).filter((i) => i >= 0);
+          if (!idxs.length) continue;
+          const near = idxs.some((i) =>
+            toks.slice(Math.max(0, i - 4), i).some((s) => s.startsWith('aquisi') || s.startsWith('fornec') || s === 'compra'),
+          );
+          if (near) buyNear += 1;
+        }
+      }
+      const buyShare = n ? buyNear / n : 0;
+      if (n >= MIN_DOCS && n > RARE_KEEP_MAX_DOCS && rate < MAX_COMPANION_RATE && buyShare < BUY_NEAR_KEEP) {
         ambiguous.push(term);
       }
     }
@@ -111,6 +123,7 @@ function main(): void {
     maxCompanionRate: MAX_COMPANION_RATE,
     rareKeepMaxDocs: RARE_KEEP_MAX_DOCS,
     maxCompanionDf: MAX_COMPANION_DF,
+    buyNearKeep: BUY_NEAR_KEEP,
     tenderCount: docs.length,
     cnaeCount: Object.keys(byCnae).length,
     byCnae,

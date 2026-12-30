@@ -5,8 +5,9 @@
   "maxCompanionRate": 0.4,
   "rareKeepMaxDocs": 8,
   "maxCompanionDf": 400,
+  "buyNearKeep": 0.7,
   "tenderCount": 18191,
-  "cnaeCount": 882,
+  "cnaeCount": 870,
   "byCnae": {
     "1011201": [
       "alimento",
@@ -90,12 +91,14 @@
     "1033301": [
       "alimento",
       "carne",
-      "frutas"
+      "frutas",
+      "sucos"
     ],
     "1033302": [
       "alimento",
       "carne",
-      "frutas"
+      "frutas",
+      "sucos"
     ],
     "1041400": [
       "alimento",
@@ -145,7 +148,8 @@
     ],
     "1063500": [
       "alimento",
-      "carne"
+      "carne",
+      "farinha"
     ],
     "1064300": [
       "alimento",
@@ -210,7 +214,6 @@
     "1091102": [
       "alimento",
       "carne",
-      "padaria",
       "propria"
     ],
     "1092900": [
@@ -293,6 +296,7 @@
     "1112700": [
       "bebida",
       "refrigerante",
+      "suco",
       "vinho"
     ],
     "1113501": [
@@ -477,7 +481,6 @@
       "pastas"
     ],
     "1811302": [
-      "livros",
       "periodicas"
     ],
     "1822999": [
@@ -490,9 +493,6 @@
     "1830003": [
       "software"
     ],
-    "1922501": [
-      "combustiveis"
-    ],
     "1922502": [
       "oleos"
     ],
@@ -500,50 +500,58 @@
       "alcool"
     ],
     "2011800": [
+      "desinfetante",
       "higiene",
       "saneante"
     ],
     "2012600": [
+      "desinfetante",
       "fertilizantes",
       "higiene",
       "saneante"
     ],
     "2013401": [
+      "desinfetante",
       "fertilizantes",
       "higiene",
       "saneante"
     ],
     "2013402": [
+      "desinfetante",
       "fertilizantes",
       "higiene",
       "saneante"
     ],
     "2014200": [
-      "gases",
+      "desinfetante",
       "higiene",
       "saneante"
     ],
     "2019301": [
-      "combustiveis",
+      "desinfetante",
       "elaboracao",
       "higiene",
       "saneante"
     ],
     "2019399": [
+      "desinfetante",
       "higiene",
       "saneante"
     ],
     "2021500": [
       "basicos",
+      "desinfetante",
       "higiene",
       "saneante"
     ],
     "2022300": [
+      "desinfetante",
       "fibras",
       "higiene",
       "saneante"
     ],
     "2029100": [
+      "desinfetante",
       "higiene",
       "organicos",
       "saneante"
@@ -573,10 +581,12 @@
     ],
     "2051700": [
       "desinfetante",
-      "higiene"
+      "higiene",
+      "saneante"
     ],
     "2052500": [
       "desinfetante",
+      "domissanitarios",
       "higiene"
     ],
     "2061400": [
@@ -617,67 +627,62 @@
     ],
     "2091600": [
       "adesivos",
+      "desinfetante",
       "higiene",
       "saneante"
     ],
     "2092401": [
+      "desinfetante",
       "higiene",
       "saneante"
     ],
     "2092402": [
+      "desinfetante",
       "higiene",
       "pirotecnicos",
       "saneante"
     ],
     "2092403": [
+      "desinfetante",
       "higiene",
       "saneante"
     ],
     "2093200": [
       "aditivos",
+      "desinfetante",
       "higiene",
       "saneante"
     ],
     "2094100": [
+      "desinfetante",
       "higiene",
       "saneante"
     ],
     "2099101": [
       "chapas",
-      "filmes",
+      "desinfetante",
       "fotografia",
       "higiene",
       "saneante"
     ],
     "2099199": [
+      "desinfetante",
       "higiene",
       "saneante"
     ],
-    "2110600": [
-      "medicamento"
-    ],
     "2121101": [
-      "humano",
-      "medicamento",
-      "medicamentos"
+      "humano"
     ],
     "2121102": [
-      "humano",
-      "medicamento",
-      "medicamentos"
+      "humano"
     ],
     "2121103": [
-      "humano",
-      "medicamento",
-      "medicamentos"
+      "humano"
     ],
     "2122000": [
-      "medicamento",
-      "medicamentos",
       "veterinario"
     ],
     "2123800": [
-      "medicamento",
       "preparacoes"
     ],
     "2211100": [
@@ -824,6 +829,9 @@
     "2511000": [
       "estruturas"
     ],
+    "2512800": [
+      "esquadrias"
+    ],
     "2513600": [
       "pesada"
     ],
@@ -834,7 +842,8 @@
       "tanques"
     ],
     "2522500": [
-      "geradoras"
+      "geradoras",
+      "vapor"
     ],
     "2531402": [
       "ligas",
@@ -948,9 +957,6 @@
     "2751100": [
       "refrigeradores"
     ],
-    "2759799": [
-      "eletrodomesticos"
-    ],
     "2790201": [
       "eletrodos"
     ],
@@ -994,7 +1000,11 @@
     "2829101": [
       "escritorio"
     ],
+    "2831300": [
+      "tratores"
+    ],
     "2832100": [
+      "agricola",
       "irrigacao"
     ],
     "2833000": [
@@ -1008,6 +1018,9 @@
     ],
     "2852600": [
       "mineral"
+    ],
+    "2853400": [
+      "tratores"
     ],
     "2854200": [
       "pavimentacao",
@@ -1110,14 +1123,8 @@
       "combate",
       "militares"
     ],
-    "3092000": [
-      "bicicletas"
-    ],
     "3104700": [
       "colchoes"
-    ],
-    "3211603": [
-      "medalhas"
     ],
     "3220500": [
       "instrumentos"
@@ -1148,7 +1155,9 @@
       "instrumentos",
       "laboratorio",
       "medico",
+      "odontologia",
       "odontologico",
+      "seringa",
       "utensilios"
     ],
     "3250702": [
@@ -1156,13 +1165,15 @@
       "laboratorio",
       "medico",
       "mobiliario",
-      "odontologico"
+      "odontologico",
+      "seringa"
     ],
     "3250703": [
       "correcao",
       "fisicos",
       "odontologia",
       "ortopedicos",
+      "seringa",
       "utensilios"
     ],
     "3250704": [
@@ -1170,19 +1181,28 @@
       "fisicos",
       "odontologia",
       "ortopedicos",
+      "seringa",
       "utensilios"
     ],
     "3250705": [
       "medicina",
-      "odontologia"
+      "odontologia",
+      "seringa"
+    ],
+    "3250706": [
+      "odontologia",
+      "seringa"
     ],
     "3250707": [
       "odontologia",
-      "opticos"
+      "opticos",
+      "seringa"
     ],
     "3250709": [
       "laboratorio",
-      "optico"
+      "odontologia",
+      "optico",
+      "seringa"
     ],
     "3292201": [
       "protecao",
@@ -1320,9 +1340,7 @@
       "distribuicao"
     ],
     "3520402": [
-      "combustiveis",
       "distribuicao",
-      "gasosos",
       "urbanas"
     ],
     "3530100": [
@@ -1357,31 +1375,43 @@
     ],
     "4211101": [
       "drenagem",
+      "pavimentacao",
       "ponte",
       "rodovia",
       "rodovias",
-      "saneamento"
+      "saneamento",
+      "terraplenagem"
     ],
     "4211102": [
       "aeroportos",
+      "drenagem",
+      "pavimentacao",
       "pintura",
       "pistas",
       "ponte",
       "rodovia",
       "rodoviarias",
-      "saneamento"
+      "saneamento",
+      "sinalizacao"
     ],
     "4212000": [
       "drenagem",
+      "pavimentacao",
       "ponte",
       "rodovia",
-      "saneamento"
+      "saneamento",
+      "terraplenagem"
     ],
     "4213800": [
+      "calcadas",
+      "drenagem",
+      "pavimentacao",
       "ponte",
       "pracas",
       "rodovia",
-      "saneamento"
+      "saneamento",
+      "terraplenagem",
+      "urbanizacao"
     ],
     "4221901": [
       "drenagem",
@@ -1389,7 +1419,8 @@
       "pavimentacao",
       "ponte",
       "rodovia",
-      "saneamento"
+      "saneamento",
+      "terraplenagem"
     ],
     "4221902": [
       "distribuicao",
@@ -1398,7 +1429,8 @@
       "pavimentacao",
       "ponte",
       "rodovia",
-      "saneamento"
+      "saneamento",
+      "terraplenagem"
     ],
     "4221903": [
       "distribuicao",
@@ -1406,7 +1438,8 @@
       "pavimentacao",
       "ponte",
       "rodovia",
-      "saneamento"
+      "saneamento",
+      "terraplenagem"
     ],
     "4221904": [
       "drenagem",
@@ -1415,7 +1448,8 @@
       "ponte",
       "rodovia",
       "saneamento",
-      "telecomunicacoes"
+      "telecomunicacoes",
+      "terraplenagem"
     ],
     "4221905": [
       "drenagem",
@@ -1424,7 +1458,8 @@
       "ponte",
       "rodovia",
       "saneamento",
-      "telecomunicacoes"
+      "telecomunicacoes",
+      "terraplenagem"
     ],
     "4222701": [
       "abastecimento",
@@ -1436,7 +1471,8 @@
       "pavimentacao",
       "ponte",
       "rodovia",
-      "saneamento"
+      "saneamento",
+      "terraplenagem"
     ],
     "4222702": [
       "drenagem",
@@ -1444,7 +1480,8 @@
       "pavimentacao",
       "ponte",
       "rodovia",
-      "saneamento"
+      "saneamento",
+      "terraplenagem"
     ],
     "4223500": [
       "drenagem",
@@ -1452,6 +1489,7 @@
       "ponte",
       "rodovia",
       "saneamento",
+      "terraplenagem",
       "transportes"
     ],
     "4291000": [
@@ -1460,15 +1498,18 @@
       "pavimentacao",
       "ponte",
       "rodovia",
-      "saneamento"
+      "saneamento",
+      "terraplenagem"
     ],
     "4292801": [
       "drenagem",
+      "estruturas",
       "montagem",
       "pavimentacao",
       "ponte",
       "rodovia",
-      "saneamento"
+      "saneamento",
+      "terraplenagem"
     ],
     "4292802": [
       "drenagem",
@@ -1476,7 +1517,8 @@
       "pavimentacao",
       "ponte",
       "rodovia",
-      "saneamento"
+      "saneamento",
+      "terraplenagem"
     ],
     "4299501": [
       "drenagem",
@@ -1484,7 +1526,8 @@
       "pavimentacao",
       "ponte",
       "rodovia",
-      "saneamento"
+      "saneamento",
+      "terraplenagem"
     ],
     "4299599": [
       "civil",
@@ -1493,7 +1536,8 @@
       "pavimentacao",
       "ponte",
       "rodovia",
-      "saneamento"
+      "saneamento",
+      "terraplenagem"
     ],
     "4311801": [
       "demolicao",
@@ -1550,7 +1594,8 @@
     "4329103": [
       "elevadores",
       "empreitada",
-      "escadas"
+      "escadas",
+      "esteiras"
     ],
     "4329104": [
       "aeroportos",
@@ -1622,7 +1667,8 @@
       "pessoas"
     ],
     "4399105": [
-      "empreitada"
+      "empreitada",
+      "pocos"
     ],
     "4399199": [
       "empreitada"
@@ -1700,7 +1746,6 @@
       "vivos"
     ],
     "4612500": [
-      "combustiveis",
       "quimicos"
     ],
     "4613300": [
@@ -1710,15 +1755,11 @@
       "aeronaves",
       "embarcacoes"
     ],
-    "4615000": [
-      "eletrodomesticos"
-    ],
     "4616800": [
       "viagem"
     ],
     "4618401": [
-      "cosmeticos",
-      "medicamentos"
+      "cosmeticos"
     ],
     "4618402": [
       "hospitalares",
@@ -1816,25 +1857,33 @@
       "viagem"
     ],
     "4644301": [
-      "humano",
-      "medicamentos"
+      "humano"
     ],
     "4644302": [
-      "medicamentos",
       "veterinario"
     ],
     "4645101": [
+      "agulha",
       "cirurgico",
+      "equipos",
       "hospitalar",
       "instrumentos",
       "laboratorios",
-      "medico"
+      "medico",
+      "seringa"
     ],
     "4645102": [
-      "ortopedia"
+      "agulha",
+      "equipos",
+      "ortopedia",
+      "proteses",
+      "seringa"
     ],
     "4645103": [
-      "odontologicos"
+      "agulha",
+      "equipos",
+      "odontologicos",
+      "seringa"
     ],
     "4646001": [
       "cosmeticos"
@@ -1843,29 +1892,22 @@
       "higiene"
     ],
     "4647801": [
-      "escritorio",
-      "papelaria"
-    ],
-    "4647802": [
-      "livros"
+      "escritorio"
     ],
     "4649402": [
       "eletronicos"
     ],
     "4649403": [
-      "bicicletas",
       "recreativos"
     ],
     "4649405": [
-      "cortinas",
-      "persianas"
+      "cortinas"
     ],
     "4649406": [
       "luminarias"
     ],
     "4649407": [
       "discos",
-      "filmes",
       "fitas"
     ],
     "4649408": [
@@ -1935,20 +1977,14 @@
       "demais"
     ],
     "4681802": [
-      "combustiveis",
       "realizado"
     ],
     "4681803": [
-      "combustiveis",
       "origem",
       "vegetal"
     ],
     "4681804": [
-      "combustiveis",
       "origem"
-    ],
-    "4681805": [
-      "lubrificantes"
     ],
     "4683400": [
       "corretivos"
@@ -1995,9 +2031,6 @@
       "portos",
       "terrestres"
     ],
-    "4721102": [
-      "padaria"
-    ],
     "4721103": [
       "frios",
       "laticinios"
@@ -2008,17 +2041,8 @@
     "4722901": [
       "carnes"
     ],
-    "4724500": [
-      "hortifrutigranjeiros"
-    ],
     "4729602": [
       "conveniencia"
-    ],
-    "4731800": [
-      "combustiveis"
-    ],
-    "4732600": [
-      "lubrificantes"
     ],
     "4741500": [
       "pintura",
@@ -2059,7 +2083,6 @@
       "telefonia"
     ],
     "4753900": [
-      "eletrodomesticos",
       "video"
     ],
     "4754703": [
@@ -2072,17 +2095,10 @@
       "instrumentos"
     ],
     "4759801": [
-      "cortinas",
-      "persianas"
-    ],
-    "4761001": [
-      "livros"
+      "cortinas"
     ],
     "4761002": [
       "jornais"
-    ],
-    "4761003": [
-      "papelaria"
     ],
     "4762800": [
       "discos",
@@ -2094,9 +2110,6 @@
     "4763602": [
       "esportivos"
     ],
-    "4763603": [
-      "bicicletas"
-    ],
     "4763604": [
       "pesca"
     ],
@@ -2106,19 +2119,16 @@
     ],
     "4771701": [
       "farmaceuticos",
-      "formulas",
       "manipulacao"
     ],
     "4771702": [
       "farmaceuticos",
-      "formulas",
       "manipulacao"
     ],
     "4771703": [
       "farmaceuticos"
     ],
     "4771704": [
-      "medicamentos",
       "veterinarios"
     ],
     "4772500": [
@@ -2344,41 +2354,49 @@
       "rapida"
     ],
     "5611201": [
+      "buffet",
       "restaurantes"
     ],
     "5611203": [
+      "buffet",
       "casas",
-      "lanchonetes"
+      "lanchonetes",
+      "sucos"
     ],
     "5611204": [
+      "buffet",
       "especializados",
       "estabelecimentos"
     ],
     "5611205": [
+      "buffet",
       "especializados",
       "estabelecimentos"
     ],
+    "5612100": [
+      "buffet"
+    ],
+    "5620101": [
+      "buffet"
+    ],
     "5620102": [
+      "buffet",
       "eventos",
       "recepcoes"
     ],
     "5620103": [
+      "buffet",
       "cantinas"
     ],
     "5620104": [
+      "buffet",
       "consumo",
       "domiciliar"
-    ],
-    "5811500": [
-      "livros"
     ],
     "5819100": [
       "cadastros",
       "graficos",
       "listas"
-    ],
-    "5821200": [
-      "livros"
     ],
     "5829800": [
       "cadastros",
@@ -2386,7 +2404,6 @@
       "listas"
     ],
     "5911102": [
-      "filmes",
       "publicidade"
     ],
     "5912002": [
@@ -2459,7 +2476,8 @@
     ],
     "6319400": [
       "conteudo",
-      "internet"
+      "internet",
+      "portais"
     ],
     "6391700": [
       "agencias"
@@ -2476,9 +2494,14 @@
       "economicas"
     ],
     "6424702": [
-      "centrais"
+      "centrais",
+      "credito"
+    ],
+    "6424703": [
+      "credito"
     ],
     "6424704": [
+      "credito",
       "rural"
     ],
     "6431000": [
@@ -2493,6 +2516,7 @@
       "fomento"
     ],
     "6435201": [
+      "credito",
       "imobiliario",
       "sociedades"
     ],
@@ -2507,9 +2531,11 @@
       "sociedades"
     ],
     "6437900": [
+      "credito",
       "sociedades"
     ],
     "6438799": [
+      "instituicoes",
       "intermediacao"
     ],
     "6450600": [
@@ -2536,6 +2562,9 @@
     "6491300": [
       "fomento",
       "sociedades"
+    ],
+    "6492100": [
+      "creditos"
     ],
     "6493000": [
       "consorcios",
@@ -2849,6 +2878,7 @@
       "preparacao"
     ],
     "8230001": [
+      "eventos",
       "exposicoes",
       "feiras",
       "festas",
@@ -2928,7 +2958,8 @@
       "infantil"
     ],
     "8513900": [
-      "ensino"
+      "ensino",
+      "fundamental"
     ],
     "8520100": [
       "ensino",
@@ -3280,9 +3311,6 @@
     "9529102": [
       "chaveiros"
     ],
-    "9529104": [
-      "bicicletas"
-    ],
     "9529105": [
       "mobiliario"
     ],
@@ -3294,12 +3322,6 @@
     ],
     "9603301": [
       "cemiterios"
-    ],
-    "9603304": [
-      "funerarias"
-    ],
-    "9603399": [
-      "funerarias"
     ],
     "9609202": [
       "agencias"

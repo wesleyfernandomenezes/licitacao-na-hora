@@ -195,6 +195,21 @@ function tokenize(text: string, prepare: boolean) {
   return hit;
 }
 
+function packUnigramsNearby(text: string, terms: string[]): boolean {
+  const toks = contentTokens(prepareText(text)).map(stem);
+  const wanted = new Set(terms.filter((t) => !t.includes(' ')).map((t) => stem(contentTokens(t)[0] ?? t)));
+  const hits: Array<{ i: number; s: string }> = [];
+  for (let i = 0; i < toks.length; i++) {
+    if (wanted.has(toks[i])) hits.push({ i, s: toks[i] });
+  }
+  for (let a = 0; a < hits.length; a++) {
+    for (let b = a + 1; b < hits.length; b++) {
+      if (hits[b].i - hits[a].i <= 6 && hits[a].s !== hits[b].s) return true;
+    }
+  }
+  return false;
+}
+
 function matchTerm(text: string, term: string): string | null {
   const { toks: textToks, stems: tStem } = tokenize(text, true);
   const { toks: termToks, stems: qStem } = tokenize(term, false);
@@ -277,10 +292,12 @@ function bestReasons(
         _score: termScore(term, pack.principal),
       });
     }
-    // Palavra ambígua não casa sozinha: precisa da expressão composta ou de outro
-    // termo do mesmo pacote CNAE no mesmo texto.
+    // Palavra ambígua não casa sozinha: precisa da expressão composta, de outro
+    // termo do pacote, ou de duas palavras do mesmo pacote perto uma da outra
+    // ("organização ... eventos", "suprimentos de informática").
+    const nearPair = packUnigramsNearby(source, pack.terms) || packUnigramsNearby(text, pack.terms);
     for (const hit of packHits) {
-      if (isAmbiguousUnigram(hit.term, pack.meta.id) && !siblingHit) continue;
+      if (isAmbiguousUnigram(hit.term, pack.meta.id) && !siblingHit && !nearPair) continue;
       found.push(hit);
     }
   }

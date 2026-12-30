@@ -191,7 +191,12 @@
       "atadura",
       "agulhas e seringas",
       "equipos",
-      "equipo de bomba"
+      "equipo de bomba",
+      "insumos de reacao",
+      "materiais de procedimento",
+      "laboratorio publico",
+      "permanente laboratorio",
+      "laboratorio municipal"
     ],
     "77110": [
       "locacao de veiculos",
@@ -230,6 +235,30 @@
       "obra de edificacao",
       "execucao de edificacao",
       "construcao de edificacao"
+    ],
+    "82300": [
+      "organizacao de eventos",
+      "producao de eventos",
+      "producao de evento",
+      "realizacao de evento",
+      "realizacao de eventos",
+      "realizacao de festa",
+      "realizacao da festa",
+      "planejamento de eventos",
+      "execucao de eventos",
+      "eventos",
+      "conferencia municipal"
+    ],
+    "47512": [
+      "suprimentos de impressao",
+      "suprimentos para impressora",
+      "suprimentos para impressoras",
+      "suprimentos de informatica",
+      "cartucho de toner",
+      "cartuchos de toner",
+      "equipamentos de informatica",
+      "equipamento de informatica",
+      "equipamentos de tecnologia"
     ]
   }
 }

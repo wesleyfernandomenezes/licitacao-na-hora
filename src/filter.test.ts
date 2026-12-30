@@ -18,6 +18,8 @@ const BB = '00000000000191';
 const ARROZ = '11111111000191';
 const MED = '22222222000191';
 const LOC = '33333333000191';
+const EVT = '44444444000191';
+const INFO = '55555555000191';
 
 function cacheCnpj(cnpj: string, body: Record<string, unknown>): void {
   const file = path.join(CACHE, 'brasilapi', 'cnpj', `${cnpj}.json`);
@@ -78,6 +80,12 @@ const REAL = {
     'REGISTRO DE PREÇOS PARA FUTURA E EVENTUAL CONTRATAÇÃO DE PESSOA JURÍDICA ESPECIALIZADA EM LOCAÇÃO DE VEÍCULOS, SEM MOTORISTA, PARA ATENDER ÀS NECESSIDADES DAS SECRETARIAS MUNICIPAIS E DEMAIS UNIDADES ADMINISTRATIVAS DA PREFEITURA MUNICIPAL DE BARREIRINHA/AM, CONFORME CONDIÇÕES, QUATITATIVOS E DEMAIS ESPECIFICAÇÕES DESCRITAS NO ESTUDO TÉCNICO PRELIMINAR – ETP, TERMO DE REFERÊNCIA E SEUS ANEXOS.',
   medico:
     'Registro de preços para possível aquisição de material médico-hospitalar para atender as unidades de saúde da Secretaria de Saúde de Itanhaém, pelo período de 12 meses.',
+  eventos:
+    'Contratação de empresa especializada para organização, planejamento e produção de eventos, incluindo fornecimento de infraestrutura, mobiliário, equipamentos de áudio, vídeo e iluminação, transmissão ao vivo, equipe técnica, alimentos e bebidas, decoração, recepção, limpeza, arranjos florais, púlpito e demais serviços auxiliares, conforme especificações do ETP e Termo de Referência (TR).',
+  toner:
+    '[LICITANET] - AQUISIÇÃO DE SUPRIMENTOS DE IMPRESSÃO (CARTUCHOS DE TONER E UNIDADES FOTOCONDUTORAS), DESTINADOS AO ATENDIMENTO DAS NECESSIDADES DAS UNIDADES ASSISTENCIAIS E ADMINISTRATIVAS DA SECRETARIA MUNICIPAL DE SAÚDE – SEMSAU.',
+  impressao:
+    'Aquisição de suprimentos de impressão, conforme condições, quantidades e exigências estabelecidas neste Edital e seus anexos.',
   perobal:
     'CREDENCIAMENTO para contratação de pessoa jurídica, isto é, INSTITUIÇÕES FINANCEIRAS PARA RECEBIMENTO, GESTÃO, ADMINISTRAÇÃO, INTERMEDIAÇÃO OU CUSTÓDIA DOS RECURSOS PREVIDENCIÁRIOS DO INSTITUTO DE PREVIDÊNCIA DE PEROBAL – IPREVP, sendo, Administradores, Gestores, Distribuidores, Custodiantes, Corretoras de Títulos e Valores Mobiliários, Instituições Financeiras Bancárias Administradoras de Carteira e Emissores de Ativos Financeiros de Renda Fixa que estejam autorizados, nos termos da legislação.',
 };
@@ -109,6 +117,20 @@ before(() => {
       'Comércio atacadista de instrumentos e materiais para uso médico, cirúrgico, hospitalar e de laboratórios',
     cnaes_secundarios: [],
   });
+  cacheCnpj(EVT, {
+    cnpj: EVT,
+    razao_social: 'EVENTOS TESTE LTDA',
+    cnae_fiscal: 8230001,
+    cnae_fiscal_descricao: 'Serviços de organização de feiras, congressos, exposições e festas',
+    cnaes_secundarios: [],
+  });
+  cacheCnpj(INFO, {
+    cnpj: INFO,
+    razao_social: 'INFORMATICA TESTE LTDA',
+    cnae_fiscal: 4751201,
+    cnae_fiscal_descricao: 'Comércio varejista especializado de equipamentos e suprimentos de informática',
+    cnaes_secundarios: [],
+  });
   cacheCnpj(LOC, {
     cnpj: LOC,
     razao_social: 'LOCADORA TESTE LTDA',
@@ -135,6 +157,9 @@ before(() => {
     tender('ok-veiculos', REAL.veiculos, 'Barreirinha', 'AM'),
     tender('ok-medico', REAL.medico, 'Itanhaém', 'SP'),
     tender('ok-perobal', REAL.perobal, 'Perobal', 'PR'),
+    tender('ok-eventos', REAL.eventos, 'Salvador', 'BA'),
+    tender('ok-toner', REAL.toner, 'Ouro Preto do Oeste', 'RO'),
+    tender('ok-impressao', REAL.impressao, 'Primeiro de Maio', 'PR'),
   ];
   for (const row of rows) upsertTender(row);
 });
@@ -191,6 +216,14 @@ describe('Casos reais do seed fora do banco', () => {
     const ids = new Set(r.alerts.map((a) => a.tender.numero_controle_pncp));
     assert.equal(ids.has('fp-musicais'), false);
     assert.equal(ids.has('ok-medico'), true);
+  });
+
+  it('mantém organização e produção de eventos e suprimentos de impressão', async () => {
+    const eventos = await filterCompany(EVT, { asOf: '2026-12-21T00:00:00', itemBudget: 0 });
+    const info = await filterCompany(INFO, { asOf: '2026-12-21T00:00:00', itemBudget: 0 });
+    assert.equal(eventos.alerts.some((a) => a.tender.numero_controle_pncp === 'ok-eventos'), true);
+    assert.equal(info.alerts.some((a) => a.tender.numero_controle_pncp === 'ok-toner'), true);
+    assert.equal(info.alerts.some((a) => a.tender.numero_controle_pncp === 'ok-impressao'), true);
   });
 
   it('bloqueia locação de palco e mantém locação de veículos', async () => {
