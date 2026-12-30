@@ -98,7 +98,17 @@ const ACCENTS: Record<string, string> = {
   adequacao: 'adequação',
   orcamentarias: 'orçamentárias',
   orcamentaria: 'orçamentária',
+  multiplo: 'múltiplo',
+  multiplos: 'múltiplos',
+  multipla: 'múltipla',
+  multiplas: 'múltiplas',
 };
+
+const DE_HEAD = new Set(
+  'cultivo fabricacao comercio construcao transporte servico locacao desenvolvimento preparacao criacao abate moagem fiacao tecelagem confeccao producao extracao'.split(
+    ' ',
+  ),
+);
 
 
 
@@ -333,7 +343,18 @@ const TERM_STOP = new Set(
 export function readablePhrase(term: string, source?: string): string {
   const span = source ? extractMatchSpan(source, term) : null;
   const raw = span ? displayCase(span) : displayCase(restoreTerm(term));
-  return softenPhrase(raw);
+  return softenPhrase(balancePunct(raw));
+}
+
+/** Tira pontuação solta nas pontas e equilibra parênteses/colchetes do trecho. */
+export function balancePunct(text: string): string {
+  let t = text.replace(/\s+/g, ' ').trim();
+  t = t.replace(/^[\s"'“”‘’(\[{«]+/u, '').replace(/[\s"'“”‘’)\]}».,;:!?]+$/u, '');
+  const opens = (t.match(/[(\[{]/g) ?? []).length;
+  const closes = (t.match(/[)\]}]/g) ?? []).length;
+  if (opens > closes) t = t.replace(/[(\[{]/g, '');
+  if (closes > opens) t = t.replace(/[)\]}]/g, '');
+  return t.replace(/\s+/g, ' ').trim();
 }
 
 function softenPhrase(text: string): string {
@@ -360,12 +381,7 @@ function restoreTerm(term: string): string {
     .split(/\s+/)
     .filter(Boolean)
     .map((w) => accentWord(w.toLowerCase()));
-  if (
-    toks.length === 2 &&
-    !SMALL.has(toks[0]) &&
-    !SMALL.has(toks[1]) &&
-    !/(ico|ica|icos|icas|al|ais|oso|osa|ivo|iva|ar)$/.test(fold(toks[1]))
-  ) {
+  if (toks.length === 2 && DE_HEAD.has(fold(toks[0]))) {
     return `${toks[0]} de ${toks[1]}`;
   }
   return toks.join(' ');
@@ -399,6 +415,7 @@ function extractMatchSpan(source: string, term: string): string | null {
     for (let qi = 1; qi < q.length; qi++) {
       let found = -1;
       let gaps = 0;
+      const maxGap = q.length === 2 ? 1 : 0;
       for (let j = k + 1; j < toks.length; j++) {
         if (toks[j].skip) {
           gaps += 1;
@@ -407,8 +424,10 @@ function extractMatchSpan(source: string, term: string): string | null {
         }
         if (toks[j].fold === q[qi]) {
           found = j;
+          break;
         }
-        break;
+        gaps += 1;
+        if (gaps > maxGap) break;
       }
       if (found < 0) {
         ok = false;
@@ -417,7 +436,7 @@ function extractMatchSpan(source: string, term: string): string | null {
       k = found;
     }
     if (!ok) continue;
-    return source.slice(toks[i].start, toks[k].end);
+    return balancePunct(source.slice(toks[i].start, toks[k].end));
   }
   return null;
 }
